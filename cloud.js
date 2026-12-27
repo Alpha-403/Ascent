@@ -3,6 +3,8 @@
 const CONFIG={apiKey:"AIzaSyCortXh7NPmGKBsrSJFjSh1Gym6EgHlDXs",authDomain:"ascent-183dd.firebaseapp.com",projectId:"ascent-183dd",storageBucket:"ascent-183dd.firebasestorage.app",messagingSenderId:"1034470906338",appId:"1:1034470906338:web:c0b0083bbf2a61b4ce41bb"};
 // The reCAPTCHA Enterprise site key (public). If it is empty, AI lessons are switched off.
 const SITE_KEY='6LekRlIuAAAAADKUG2l4KP5XD-nBVpj2xSTRZbos';
+// YouTube Data API key, locked to this website in Google Cloud. If it is empty, lessons link to a YouTube search instead.
+const YT_KEY='';
 firebase.initializeApp(CONFIG);
 const auth=firebase.auth(),fs=firebase.firestore(),$=s=>document.querySelector(s);
 const kept=fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -19,6 +21,11 @@ window.cloud={
  failed(){},
  ai:!!SITE_KEY,
  async write(o){return(await import('./ai.js')).write({...o,config:CONFIG,siteKey:SITE_KEY})},
+ yt:!!YT_KEY,
+ async videos(q){const u='https://www.googleapis.com/youtube/v3/search?'+new URLSearchParams({part:'snippet',type:'video',maxResults:4,safeSearch:'strict',videoEmbeddable:'true',q,key:YT_KEY,fields:'items(id/videoId,snippet(title,channelTitle))'});
+  const r=await fetch(u),j=await r.json();if(!r.ok){console.warn('YouTube',r.status,j.error?.message);throw Error(j.error?.errors?.[0]?.reason||String(r.status))}
+  const plain=t=>new DOMParser().parseFromString(t||'','text/html').documentElement.textContent;
+  return(j.items||[]).filter(x=>/^[\w-]{11}$/.test(x.id?.videoId)).map(x=>({id:x.id.videoId,t:plain(x.snippet.title).slice(0,120),c:plain(x.snippet.channelTitle).slice(0,60)}))},
  email:()=>user?.email||'',
  // Tells the app's owner which topic someone typed, so lessons can be written for it. No email is included.
  ask(topic){if(user)fs.collection('requests').add({topic,uid:user.uid,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})},
@@ -26,6 +33,7 @@ window.cloud={
  async db(){const u=await signedIn;await kept;const base='users/'+u.uid+'/',flag='synced-'+u.uid;return{
   // Offline, Firestore queues the write on the device and sends it later, so this does not wait for the server.
   doc:p=>({set(v){const w=fs.doc(base+p).set(v);w.catch(e=>cloud.failed(e));return Promise.race([w,new Promise(r=>setTimeout(r,400))])}}),
+  remove:p=>fs.doc(base+p).delete().catch(()=>{}),
   collection:p=>({onSnapshot(next,err){let t,live=false;
    const give=(s,cached)=>next({docs:s.docs,metadata:{fromCache:cached}});
    return fs.collection(base+p).onSnapshot({includeMetadataChanges:true},s=>{
