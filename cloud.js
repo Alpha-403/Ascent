@@ -1,8 +1,8 @@
 // Login and sync. These Firebase values only identify the project; the database rules protect the data.
 {
 const CONFIG={apiKey:"AIzaSyCortXh7NPmGKBsrSJFjSh1Gym6EgHlDXs",authDomain:"ascent-183dd.firebaseapp.com",projectId:"ascent-183dd",storageBucket:"ascent-183dd.firebasestorage.app",messagingSenderId:"1034470906338",appId:"1:1034470906338:web:c0b0083bbf2a61b4ce41bb"};
-// The reCAPTCHA Enterprise site key (public). While it is empty, AI lessons are switched off.
-const SITE_KEY='';
+// The reCAPTCHA Enterprise site key (public). If it is empty, AI lessons are switched off.
+const SITE_KEY='6LekRlIuAAAAADKUG2l4KP5XD-nBVpj2xSTRZbos';
 firebase.initializeApp(CONFIG);
 const auth=firebase.auth(),fs=firebase.firestore(),$=s=>document.querySelector(s);
 const kept=fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});

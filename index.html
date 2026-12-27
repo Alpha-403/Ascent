@@ -134,7 +134,7 @@ body.typing nav{display:none}}
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="cloud.js"></script><script src="packs.js"></script>
 <script>
-const VERSION='5';
+const VERSION='6';
 const L=(m,t,b,r,x,q,a)=>({m,t,b,r,x,q,a});
 const AERO=[
 L('Foundations','Where thrust comes from','A rocket pushes itself forward by throwing mass backward. Thrust has two parts: momentum thrust, which is mass flow times exhaust velocity, and pressure thrust, which exists when the gas leaves at a pressure different from the surroundings.\nF = ṁ·Ve + (pe − pa)·Ae\nBecause pa falls to zero in space, the same engine produces more thrust in vacuum than at sea level.','','Python: plot thrust against altitude for one engine, using a simple atmosphere model for pa.','ṁ = 100 kg/s, Ve = 3000 m/s, pe = pa. What is the thrust?','300 kN. The pressure term is zero.'),
