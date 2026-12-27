@@ -15,6 +15,8 @@ $('#lreset').onclick=async()=>{const m=$('#lmail').value.trim();if(!m)return say
 window.cloud={
  failed(){},
  email:()=>user?.email||'',
+ // Tells the app's owner which topic someone typed, so lessons can be written for it. No email is included.
+ ask(topic){if(user)fs.collection('requests').add({topic,uid:user.uid,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})},
  async signOut(){const sent=await Promise.race([fs.waitForPendingWrites().then(()=>1),new Promise(r=>setTimeout(r,8000))]);if(!sent)return false;await auth.signOut();try{localStorage.clear();await fs.terminate();await fs.clearPersistence()}catch{}location.reload()},
  async db(){const u=await signedIn;await kept;const base='users/'+u.uid+'/',flag='synced-'+u.uid;return{
   // Offline, Firestore queues the write on the device and sends it later, so this does not wait for the server.
