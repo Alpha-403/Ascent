@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ascent</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#1746c7"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10162b;--mute:#56607a;--line:#d9deea;--soft:#f1f4fb;--c:#1746c7;--flame:#ff5a1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1320;--ink:#eef1fa;--mute:#a4adc6;--line:#2c344b;--soft:#1a2033}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1320;--ink:#eef1fa;--mute:#a4adc6;--line:#2c344b;--soft:#1a2033}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.1;margin:0}
+h2{font-size:27px}h3{font-size:20px}p{margin:0}a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.w{max-width:980px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>if(window.Native)document.documentElement.dataset.theme=Native.dark()?'dark':'light'</script></head><body class="locked">
+<style>
+#login{position:fixed;inset:0;z-index:20;background:#1746c7;color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}#login[hidden]{display:none}.locked{overflow:hidden}
+#login form{width:min(100%,360px);display:grid;gap:14px}#login svg{width:86px;height:100px}#login h1{font-size:46px}#login label{display:grid;gap:4px;font-weight:500}
+#login input{background:#fff;color:#10162b;border-color:#fff}#lgo{min-height:50px;border:0;border-radius:25px;background:#fff;color:#10162b;font-weight:700;margin-top:6px}#lgo:disabled{opacity:.6}
+#lreset{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}#lmsg{min-height:1.5em;font-weight:500}
+</style>
+<div id="login"><form><svg viewBox="94 76 324 378" aria-hidden="true"><path d="M256 84L410 404H332L256 236L180 404H102Z" fill="#fff"/><path d="M256 84V236L332 404H410Z" fill="#c9d6fb"/><path d="M256 282C306 342 304 380 256 446C208 380 206 342 256 282Z" fill="#ff7a3a"/></svg><h1>Ascent</h1><p>Sign in to see your study plan.</p>
+<label>Email<input id="lmail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label>
+<button id="lgo">Sign in</button><button id="lreset" type="button">Forgot password</button><p id="lmsg" role="status"></p></form></div>
+<style>
+.top{background:var(--c);color:#fff;transition:background .25s}
+.bar{display:flex;align-items:center;gap:12px;padding-block:12px}
+.bar b{font:700 21px "Barlow Semi Condensed",sans-serif;flex:1}
+.bar button{min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:22px;background:transparent;font-weight:600}
+.bar button[aria-pressed=true]{background:#fff;color:#10162b}
+#logo{flex:none;width:31px;height:36px;margin-right:-3px}
+#save{font-size:14px;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:11px 13px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+.hero{padding-block:22px 26px}.hero h1{font-size:clamp(32px,6vw,50px)}.hero p{font-size:17px;margin-top:6px}
+.hero svg{display:block;width:100%;height:auto;margin-top:14px}
+#plume{transform-origin:236px 0;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+main{padding-block:26px 90px}
+</style>
+<header class="top"><div class="w"><div class="bar"><svg id="logo" viewBox="94 76 324 378" aria-hidden="true"><defs><linearGradient id="lf" x2="0" y2="1"><stop stop-color="#ffd3a3"/><stop offset=".55" stop-color="#ff7a3a"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs><path d="M256 84L410 404H332L256 236L180 404H102Z" fill="#fff"/><path d="M256 84V236L332 404H410Z" fill="#c9d6fb"/><path d="M256 282C306 342 304 380 256 446C208 380 206 342 256 282Z" fill="url(#lf)"/></svg><b id="brand">Ascent</b><span id="save" role="status"></span><button id="edit" aria-pressed="false">Edit</button></div></div>
+<div id="hero" class="w hero"></div><div class="w"><nav id="nav" aria-label="Sections"></nav></div></header>
+<style>
+.row{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.row>div{flex:1}.row small,.mute{color:var(--mute);font-size:14px}.row h3{margin:2px 0 3px}
+.tick{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--k,var(--c));background:transparent;padding:0;display:grid;place-items:center}
+.tick svg{width:22px;opacity:0}.tick[aria-checked=true]{background:var(--k,var(--c))}.tick[aria-checked=true] svg{opacity:1}
+.kick{color:var(--k);font-weight:700;font-size:15px}
+:root[data-theme=dark] .kick{color:var(--ink)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kick{color:var(--ink)}}
+.body{white-space:pre-line;max-width:66ch;margin-top:8px}
+.task{background:var(--soft);padding:12px 14px;border-radius:10px;margin-top:12px;max-width:70ch;white-space:pre-line}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:17px}
+summary small{color:var(--mute);font-weight:400;font-size:14px}details>div{padding:0 0 18px}
+.in{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0}
+.in label{font-size:14px;color:var(--mute);display:grid;gap:3px;flex:1 1 130px}.in label.wide{flex-basis:100%}
+input,select,textarea{font-size:16px;min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=color]{padding:4px}textarea{min-height:90px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--c);background:transparent;font-weight:600}
+:root .btn.go{background:var(--c);color:#fff}.btn.sm{padding:0 12px;border-color:var(--line);font-weight:500}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+[contenteditable]{outline:2px dashed var(--flame);outline-offset:3px;border-radius:3px;min-height:1.3em;display:inline-block;min-width:80px}
+.body[contenteditable],.task [contenteditable]{display:block}[contenteditable]:empty::before{content:attr(data-ph);color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 8px}
+.chips button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.meter{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--c)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 28px}
+.months section{border-top:4px solid var(--c);padding:12px 0 24px}
+.book{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:10px;margin:6px -10px 0;width:calc(100% + 20px)}
+.book:hover{background:var(--soft)}.book:hover .meter{background:var(--line)}.book span{display:block}.book b{font-size:18px;line-height:1.25;display:block}.book .meter i{border-radius:5px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;margin-top:14px}
+.cover{display:block;position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;color:#fff;text-decoration:none}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover b{position:absolute;left:16px;bottom:14px;max-width:58%;font:700 25px/1.05 "Barlow Semi Condensed",sans-serif}
+.cover i{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s}
+.cover:hover i{transform:scale(1.12)}.cover i::after{content:"";border-left:15px solid #10162b;border-block:9px solid transparent;margin-left:4px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.cover.pic{border-radius:18px}
+.up{display:inline-flex;align-items:center;cursor:pointer;position:relative}.up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.up:focus-within{outline:3px solid var(--flame);outline-offset:2px}
+.vid{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.vid h3{font-size:18px;flex:1;padding-top:3px}.row .cover{max-width:340px;margin-top:10px}
+.bform{background:var(--soft);border-radius:10px;padding:14px;margin-top:10px}.bform .in{margin:0}.bform .err{font-weight:600;margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 24px;margin-top:10px}
+.days section{border-top:4px solid var(--c);padding:10px 0 18px}.days .now{border-color:var(--flame)}
+.slot{padding:8px 0;border-bottom:1px solid var(--line)}.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 8px}
+main>.head:first-child{margin-top:0}
+.count{padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:460px;margin:12px 0 8px}
+.clock div{background:var(--c);color:#fff;border-radius:10px;padding:12px 4px 9px;text-align:center;font-size:14px}
+.clock b{display:block;font:700 clamp(30px,9vw,44px)/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#10162b;color:#fff;padding:8px 10px 8px 18px;border-radius:26px;display:flex;gap:12px;align-items:center;max-width:92vw;border:1px solid #566}
+#toast[hidden]{display:none}#toast button{min-height:40px;border:0;border-radius:20px;background:#fff;color:#10162b;font-weight:600;padding:0 14px}
+nav svg{display:none}
+@media(max-width:699px){
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;gap:0;background:var(--bg);color:var(--mute);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+nav a,nav a[aria-current]{flex:1 0 auto;min-width:48px;padding:0 2px;min-height:50px;border-radius:0;background:none;text-align:center;font:600 14px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:inherit}
+nav a[aria-current]{color:var(--ink)}
+nav svg{display:block;width:46px;height:28px;padding:4px 12px;margin:0 auto 3px;border-radius:14px}nav a[aria-current] svg{background:var(--c);color:#fff}
+.hero{padding-block:10px 22px}main{padding-bottom:120px}#toast{bottom:86px;width:max-content}
+body:has(#main :is(input:not([type=file]),textarea,[contenteditable]):focus) nav{display:none}}
+@media(min-width:1000px){
+.w{max-width:1240px}.hero.home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:40px;align-items:center;align-content:center}
+.hero.home svg{grid-column:2;grid-row:1/3;margin:0}.hero.home h1{align-self:end}.hero.home p{align-self:start}
+.home2{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;gap:0 56px}.home2 .work{grid-column:1;grid-row:1/3}.home2 .side{grid-column:2}
+.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:0 16px}.days.ed{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 24px}
+.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chan{display:inline-flex;align-items:center;min-height:44px}
+</style>
+<main class="w" id="main"></main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="cloud.js"></script>
+<script>
+const VERSION='1';
+const L=(m,t,b,r,x,q,a)=>({m,t,b,r,x,q,a});
+const AERO=[
+L('Foundations','Where thrust comes from','A rocket pushes itself forward by throwing mass backward. Thrust has two parts: momentum thrust, which is mass flow times exhaust velocity, and pressure thrust, which exists when the gas leaves at a pressure different from the surroundings.\nF = ṁ·Ve + (pe − pa)·Ae\nBecause pa falls to zero in space, the same engine produces more thrust in vacuum than at sea level.','','Python: plot thrust against altitude for one engine, using a simple atmosphere model for pa.','ṁ = 100 kg/s, Ve = 3000 m/s, pe = pa. What is the thrust?','300 kN. The pressure term is zero.'),
+L('Foundations','Specific impulse','Specific impulse tells you how much impulse you get per unit weight of propellant.\nIsp = F / (ṁ·g₀)\nIt is measured in seconds, and always uses standard gravity, g₀ = 9.80665 m/s², even on the Moon. It is really exhaust velocity in disguise: Ve(effective) = Isp·g₀. Think of it as fuel economy for rockets.','','','An engine gives 300 kN at 100 kg/s. What is its Isp?','300 000 / (100 × 9.80665) ≈ 306 s.'),
+L('Foundations','The rocket equation','Tsiolkovsky’s equation gives the velocity change a stage can deliver.\nΔv = Ve · ln(m₀ / mf)\nThe logarithm is harsh: doubling the propellant does not double Δv. That is why designers fight for both exhaust velocity and low dry mass.','','Python: plot Δv against mass ratio from 1 to 20 for Isp of 250, 350 and 450 s.','Ve = 3000 m/s and mass ratio 10. Find Δv.','3000 × ln 10 ≈ 6908 m/s.'),
+L('Foundations','Why rockets drop stages','Empty tanks are dead weight. Staging throws them away so that the next engine pushes less mass. The Δv of each stage adds up.\nReaching low Earth orbit needs roughly 9.3 to 9.5 km/s including gravity and drag losses, although orbital speed itself is about 7.8 km/s. With chemical propellants, two or three stages make that practical.','','','Two stages each have mass ratio 4 and Ve = 3200 m/s. Total Δv?','2 × 3200 × ln 4 ≈ 8872 m/s.'),
+L('Nozzles','Choked flow at the throat','Gas speeds up as a nozzle narrows, but at the smallest area it can only reach Mach 1. Once the throat is sonic the flow is choked, and lowering the downstream pressure no longer raises mass flow.\nFor γ = 1.4 this happens when throat pressure is about 0.528 of chamber pressure. Mass flow then depends on chamber pressure, throat area and gas temperature.','','','The nozzle is choked and you double chamber pressure at the same temperature. What happens to mass flow?','It doubles.'),
+L('Nozzles','The converging-diverging nozzle','Below Mach 1, a narrowing passage accelerates gas. Above Mach 1 the rule reverses, and gas accelerates as the passage widens, because its density falls faster than its speed rises.\nSo a rocket nozzle narrows to the throat, then opens. Expansion ratio, Ae/At, sets the exit Mach number.','','MATLAB: solve the area–Mach relation with fzero. Check yourself: at M = 3 and γ = 1.4, A/A* ≈ 4.23.','Why does a subsonic flow not speed up in the diverging part?','Below Mach 1, widening the passage slows the gas down, as in a diffuser.'),
+L('Nozzles','Mach diamonds','If exit pressure differs from ambient, the jet adjusts through shock and expansion waves. They reflect off the jet’s edge and form a repeating bright pattern, called Mach or shock diamonds.\nOverexpanded: exit pressure is below ambient, common at sea level. Underexpanded: exit pressure is above ambient, common at high altitude.','','','A vacuum engine is fired at sea level. Which case is it, and what is the danger?','Overexpanded. The flow can separate from the wall and create damaging side loads.'),
+L('Build day','Model a bell nozzle','Time to use your CAD skills. A bell nozzle turns the flow back toward the axis, giving nearly the performance of a long cone in a shorter length. A common choice is 80% of the length of an equivalent 15° cone.','','SolidWorks: sketch half the contour for a 20 mm throat diameter and expansion ratio 6, then revolve it with a 3 mm wall. The exit diameter should come out near 49 mm. Save a section view for your portfolio.','Why is the exit diameter 49 mm?','Area ratio 6 means a diameter ratio of √6 ≈ 2.449.'),
+L('Liquid engines','Choosing propellants','Three liquid pairs dominate. Kerosene and oxygen is dense and easy to handle. Hydrogen and oxygen has the best Isp, near 450 s in vacuum, but hydrogen needs huge, very cold tanks. Methane and oxygen sits between them and burns cleaner than kerosene, which helps reuse.\nNo choice is best everywhere; first stages value density, upper stages value Isp.','','','Why do hydrogen engines run fuel-rich, near 6:1, when 8:1 is stoichiometric?','Extra hydrogen lowers average molar mass and flame temperature, giving good Isp and an easier cooling job.'),
+L('Liquid engines','Regenerative cooling','Combustion gas can exceed 3000 K, well above the melting point of the wall. Many engines pump fuel through narrow channels in the wall before burning it. The wall survives and the heat returns to the chamber.\nHeat flux peaks near the throat. Copper alloys are popular there because they conduct so well.','','ANSYS: apply 50 MW/m² to a 1 mm copper-alloy wall (k = 350 W/m·K) with the coolant side fixed at 500 K.','What temperature difference should you find across the wall?','q·t/k = 50×10⁶ × 0.001 / 350 ≈ 143 K.')];
+const THEO=[
+L('Christianity','The Trinity','Christians confess one God who exists eternally as three persons: Father, Son and Holy Spirit. One in being, three in person. That is not a claim that one equals three in the same sense.\nTwo errors to avoid: modalism, which makes the persons mere roles, and tritheism, which makes them three gods.','Matthew 28:19; John 1:1-3; 2 Corinthians 13:14','','How would you explain the difference between “being” and “person” to a friend?',''),
+L('Islam','Tawhid: the oneness of God','Tawhid is the centre of Islam: Allah is one, without partner, parent or child. Its opposite is shirk, associating others with God.\nMost Muslims understand the Trinity as a breach of tawhid. Learn the doctrine as Muslims state it first; then you can discuss the real disagreement.','Quran 112:1-4; Quran 4:171; Deuteronomy 6:4','','Where do Christians and Muslims agree about God, and exactly where do they part?',''),
+L('Christianity','The deity of Christ','John calls the Word “God” and says all things were made through him. Paul speaks of Christ in the form of God, taking the form of a servant. Thomas calls the risen Jesus “my Lord and my God”.\nThose who disagree often cite John 14:28, “the Father is greater than I”. Trinitarians read it as about role or his incarnate state, not lesser nature.','John 1:1-18; Philippians 2:5-11; John 20:28; John 14:28','','Which of these texts would you begin with, and what objection would you expect?',''),
+L('Islam','Jesus in the Quran','The Quran honours Jesus (Isa) as Messiah, born of the virgin Mary, a prophet who worked miracles by God’s permission. It denies that he is God’s son. Most Muslims read 4:157 as denying that he was crucified.\nThe crucifixion is therefore a central point of disagreement, and it is a historical claim as well as a theological one.','Quran 19:16-35; Quran 4:157; Mark 15:22-39','','What evidence bears on whether Jesus was crucified?',''),
+L('Church history','What Nicaea decided','In AD 325 bishops met at Nicaea, mainly over the teaching of Arius, who held that the Son was created. The council confessed the Son as “of one being” (homoousios) with the Father.\nA popular myth says Nicaea chose the books of the Bible. The surviving records of the council show no such decision.','Colossians 1:15-20; Hebrews 1:1-4','','Why did one word, homoousios, matter so much?',''),
+L('Scripture','How the New Testament reached us','No original manuscript survives, but there are more than 5000 Greek manuscripts, whole or partial. Copies differ, and scholars compare them. Most variants are spelling or word order; some are meaningful, such as the longer ending of Mark.\nMany modern Bibles note the main ones in the margin.','Mark 16:9-20; John 7:53-8:11; Luke 1:1-4','','How would you answer someone who says “the Bible has been changed”, honestly and accurately?',''),
+L('Judaism','Tanakh and Talmud','The Jewish Bible, the Tanakh, has three parts: Torah, Prophets and Writings. It holds the same books as the Protestant Old Testament, ordered and counted differently. Rabbinic Judaism also treasures the Oral Torah, preserved in the Mishnah and discussed in the Talmud.\nJudaism does not accept Jesus as Messiah, since in its view the promised messianic age has not come.','Deuteronomy 6:4-9; Isaiah 11:1-9; Luke 24:44','','How do Jewish and Christian readers differ on Isaiah 53?',''),
+L('Apologetics','The resurrection claim','Paul passes on a summary he had received: Christ died, was buried, was raised, and appeared to named people and groups. Many scholars date that tradition to within a few years of the crucifixion.\nChristians argue that resurrection best explains the reported appearances and the disciples’ change. Sceptics propose visions, legend or lost facts. Know both sides.','1 Corinthians 15:3-8; Acts 26:1-29','','Which alternative explanation is strongest, and how would you respond?',''),
+L('Hinduism','Dharma, karma and moksha','Hinduism is a family of traditions rather than one creed. Shared themes include dharma (right order and duty), karma (actions bear fruit), samsara (rebirth) and moksha (release).\nViews of the divine vary widely: some schools teach that the self and ultimate reality are one, others worship a personal God such as Vishnu or Shiva.','Ecclesiastes 12:13-14; Hebrews 9:27','','How does moksha differ from Christian salvation?',''),
+L('Apologetics','Arguing with gentleness','Peter tells believers to be ready to give a reason for their hope, and to do it with gentleness and respect. A good test: could the other person say, “Yes, that is what I believe”, after hearing your summary?\nQuote sources in context, concede good points, and admit when you do not know.','1 Peter 3:15-16; Colossians 4:5-6; Acts 17:22-31','','Write the strongest Muslim objection to Christianity in a way a Muslim would approve.','')];
+const BK='Genesis50 Exodus40 Leviticus27 Numbers36 Deuteronomy34 Joshua24 Judges21 Ruth4 1_Samuel31 2_Samuel24 1_Kings22 2_Kings25 1_Chronicles29 2_Chronicles36 Ezra10 Nehemiah13 Esther10 Job42 Psalms150 Proverbs31 Ecclesiastes12 Song_of_Solomon8 Isaiah66 Jeremiah52 Lamentations5 Ezekiel48 Daniel12 Hosea14 Joel3 Amos9 Obadiah1 Jonah4 Micah7 Nahum3 Habakkuk3 Zephaniah3 Haggai2 Zechariah14 Malachi4 Matthew28 Mark16 Luke24 John21 Acts28 Romans16 1_Corinthians16 2_Corinthians13 Galatians6 Ephesians6 Philippians4 Colossians4 1_Thessalonians5 2_Thessalonians3 1_Timothy6 2_Timothy4 Titus3 Philemon1 Hebrews13 James5 1_Peter5 2_Peter3 1_John5 2_John1 3_John1 Jude1 Revelation22'.split(' ').map(s=>{const m=s.match(/^(.*?)(\d+)$/);return[m[1].replace(/_/g,' '),+m[2]]});
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN='January February March April May June July August September October November December'.split(' ');
+const stamp=(p,a)=>a.map((x,i)=>({id:p+i,...x}));
+const DEF=()=>({
+cfg:{brand:'Ascent',wish:'',exam:{n:'Exams',on:''},secs:[{id:'today',n:'Today',c:'#1746c7',s:''},{id:'aero',n:'Aerospace',c:'#0b6078',s:'Rocket and jet propulsion, one lesson a day'},{id:'theo',n:'Apologetics',c:'#8a1c3f',s:'Christianity, Islam and other faiths, with GodLogic video days'},{id:'bible',n:'Bible',c:'#5b3a8c',s:'Your reading plan, section by section'},{id:'books',n:'Books',c:'#9a4a00',s:'What you are reading each month of 2027'},{id:'school',n:'Academics',c:'#1b6b3a',s:'Courses, weekly schedule and deadlines'}]},
+aero:{items:stamp('a',AERO)},
+theo:{items:stamp('t',THEO),vdays:[2,6],channel:'https://www.youtube.com/@GodLogicApologetics/videos',videos:[]},
+bible:{ver:'NKJV',secs:[{id:'ex',n:'Example: the Gospels',fb:39,fc:1,tb:42,tc:21,start:'2027-01-01',pace:3,days:[0,1,2,3,4,5,6],read:{},note:''}]},
+books:{items:[]},
+school:{courses:[{id:'c1',n:'Example: Thermodynamics',topics:[{id:'p1',t:'First law for open systems'},{id:'p2',t:'Entropy and the second law'}]},{id:'c2',n:'Example: Fluid mechanics',topics:[{id:'p3',t:'Bernoulli and its limits'}]}],slots:[{id:'s1',d:1,a:'19:00',b:'20:30',c:'c1',k:'Study'},{id:'s2',d:3,a:'19:00',b:'20:30',c:'c2',k:'Study'},{id:'s3',d:5,a:'17:00',b:'18:30',c:'c1',k:'Study'}],due:[]},
+log:{days:{}}});
+{
+let S=DEF(),db=null,ready=false,cloud_=false,edit=false,cur='today',dirty=new Set,busy=new Set,timers={},undo=null,openD=new Set,pend=null,dr={},foc=null,assets=null;
+const $=s=>document.querySelector(s),clone=o=>JSON.parse(JSON.stringify(o)),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const nice=s=>{const d=pd(s);return isNaN(d)?'no date':d.getDate()+' '+MN[d.getMonth()].slice(0,3)+' '+d.getFullYear()};
+const T=()=>ds(new Date());let shown=T();
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+const at=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+function put(p,v){const k=p.split('.'),l=k.pop();let o=S;for(const x of k)o=o[x]??={};if(v===undefined)delete o[l];else o[l]=v;save(p.split('.')[0])}
+/* saving: one write at a time per document, only after a confirmed read */
+const say=t=>$('#save').textContent=t;
+function save(k){dirty.add(k);say('Saving…');clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600)}
+async function flush(k){sched();
+ if(!cloud_||busy.has(k))return;busy.add(k);dirty.delete(k);
+ try{await db.doc('app/'+k).set(clone(S[k]));if(!dirty.size)say(navigator.onLine?'Saved':'Saved here. Will sync')}
+ catch(e){dirty.add(k);say(e?.code==='quota_exceeded'?'Storage is full':'Not saved yet');if(e?.code==='unavailable')setTimeout(()=>flush(k),4000);busy.delete(k);return}
+ busy.delete(k);if(dirty.has(k))flush(k);else if(pend&&!dirty.size&&!typing()){const p=pend;pend=null;take(p)}}
+const typing=()=>{const a=document.activeElement;return a&&a.closest('#main,#hero,.bar')&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
+function take(snap){let ch=false;for(const d of snap.docs){if(dirty.has(d.id)||busy.has(d.id))continue;const n=JSON.stringify(d.data());if(n!==JSON.stringify(S[d.id])){S[d.id]=JSON.parse(n);ch=true}}
+ const D=DEF();for(const k in D)for(const f in D[k])S[k][f]??=D[k][f];if(ch)draw()}
+async function boot(){draw();say('Loading…');db=await cloud.db();
+ const slow=setTimeout(()=>say('Slow connection. Still loading…'),10000);
+ cloud.failed=e=>say(e.code==='permission-denied'?'Not saved. Check the Firebase rules':'Not saved');
+ db.collection('app').onSnapshot(s=>{if(s.metadata.fromCache)return;clearTimeout(slow);const first=!cloud_;cloud_=ready=true;
+  if(first){say(navigator.onLine?'Saved':'Offline. Will sync');if(!s.docs.length)toast('Nothing saved here yet. To bring in your data, use Restore a backup at the bottom of Today.')}
+  if(typing()&&!first){pend=s;return}take(s);if(first)draw();sched()},e=>{clearTimeout(slow);say(e.code==='permission-denied'?'Locked. Check the Firebase rules':'Could not load. Reopen the app')})}
+addEventListener('online',()=>{if(ready)say('Saved')});addEventListener('offline',()=>{if(ready)say('Offline. Will sync')});
+/* a newer version of the app reloads the page when nothing is being typed */
+async function fresh(){try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(v.v!==VERSION&&!dirty.size&&!busy.size&&!typing()&&!Object.keys(dr).length&&sessionStorage.up!==v.v){sessionStorage.up=v.v;location.reload()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setInterval(fresh,18e5);
+/* pieces */
+const ed=(p,ph='Type here',cls='',tag='span')=>edit?`<${tag} class="${cls}" contenteditable="plaintext-only" role="textbox" aria-label="${E(ph)}" data-p="${p}" data-ph="${E(ph)}">${E(at(p))}</${tag}>`:at(p)?`<${tag} class="${cls}">${E(at(p))}</${tag}>`:'';
+const f=(p,l,t='text',x='')=>`<label class="${t=='url'?'wide':''}">${l}<input id="${p}" type="${t}" data-p="${p}" value="${E(at(p))}" ${x}></label>`;
+const sel=(p,l,o)=>`<label>${l}<select id="${p}" data-p="${p}">${o.map(([v,n])=>`<option value="${E(v)}" ${String(at(p))===String(v)?'selected':''}>${E(n)}</option>`).join('')}</select></label>`;
+const tick=(on,a,l,c='')=>`<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="Done: ${E(l)}" data-a="${a}" ${c?`style="--k:${col(c)}"`:''}>${CK}</button>`;
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#1746c7';
+const tools=(p,i,n)=>edit?`<div class="tools">${i?`<button class="btn sm" data-a="mv|${p}|${i}|-1">Move up</button>`:''}${i<n-1?`<button class="btn sm" data-a="mv|${p}|${i}|1">Move down</button>`:''}<button class="btn sm" data-a="rm|${p}|${i}">Delete</button></div>`:'';
+const add=(a,l)=>`<button class="btn" data-a="${a}">${l}</button>`;
+const daychips=(p)=>`<div class="chips">${DN.map((d,i)=>`<button data-a="day|${p}|${i}" aria-pressed="${(at(p)||[]).includes(i)}">${d}</button>`).join('')}</div>`;
+const safe=u=>/^https:\/\//.test(u||'')?E(u):'';
+const refs=r=>(r||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const q=x.match(/^Quran (\d+):?([\d-]*)/i);return`<a target="_blank" rel="noopener" href="${q?`https://quran.com/${q[1]}${q[2]?'/'+q[2]:''}`:`https://www.biblegateway.com/passage/?search=${encodeURIComponent(x)}&version=${encodeURIComponent(S.bible.ver||'NKJV')}`}">${E(x)}</a>`}).join(' · ');
+const sec=id=>S.cfg.secs.find(s=>s.id===id);
+function lesson(p){const x=at(p);return`${ed(p+'.b','Lesson text','body','p')}
+${edit||x.r?`<div class="task"><b>Read</b><br>${edit?ed(p+'.r','Passages, separated by ;'):refs(x.r)}</div>`:''}
+${edit||x.x?`<div class="task"><b>Try it</b><br>${ed(p+'.x','Practice task')}</div>`:''}
+${edit||x.q?`<div class="task"><b>Think it through</b><br>${ed(p+'.q','Question')}${edit?'<br><b>Answer</b><br>'+ed(p+'.a','Answer'):x.a?`<details data-d="${p}ans"><summary>Show answer</summary><div>${E(x.a)}</div></details>`:''}</div>`:''}`}
+const nextL=k=>{const a=S[k].items;let i=a.findIndex(x=>x.done===T());if(i<0)i=a.findIndex(x=>!x.done);return i};
+/* bible */
+function chapters(s){const o=[];for(let b=+s.fb;b<=+s.tb;b++){if(!BK[b])break;const a=b==+s.fb?+s.fc||1:1,z=b==+s.tb?Math.min(+s.tc||999,BK[b][1]):BK[b][1];for(let c=a;c<=z;c++)o.push([b,c])}return o}
+const ck=x=>x[0]+'_'+x[1],cn=x=>BK[x[0]][0].replace('Psalms','Psalm')+' '+x[1];
+function portion(s){const t=T(),r=s.read||{};return chapters(s).filter(x=>!r[ck(x)]||r[ck(x)]===t).slice(0,Math.max(1,+s.pace||1))}
+const range=a=>!a.length?'':a.length<2?cn(a[0]):a[0][0]===a.at(-1)[0]?cn(a[0])+'–'+a.at(-1)[1]:cn(a[0])+' to '+cn(a.at(-1));
+function finish(s){const left=chapters(s).filter(x=>!(s.read||{})[ck(x)]).length;if(!left)return'finished';if(!s.days?.length)return'pick reading days';let n=Math.ceil(left/Math.max(1,+s.pace||1)),d=pd(s.start>T()?s.start:T());if(isNaN(d))return'set a start date';for(let g=0;g<9999;g++){if(s.days.includes(d.getDay())&&!--n)break;d.setDate(d.getDate()+1)}return'finishes '+nice(ds(d))}
+/* today */
+const VT=['Trinity','deity of Christ','Quran','crucifixion','Jehovah’s Witness','Bible corruption','resurrection'];
+function rows(){const t=T(),D=new Date,l=S.log.days[t]||{},o=[],on=id=>{const s=sec(id);return s&&!s.h&&s};
+ for(const s of S.cfg.secs){if(s.h||s.id==='today')continue;
+ if(s.id==='theo'&&S.theo.vdays.includes(D.getDay())){const v=S.theo.videos,i=v.findIndex(x=>x.done===t),j=i<0?v.findIndex(x=>!x.done):i,q=VT[Math.floor(D/864e5)%VT.length];
+  o.push(j>=0?{s,v:v[j],vi:j,t:v[j].t||'GodLogic video',d:'Video day, from your list',u:v[j].u,on:v[j].done,a:'flip|theo.videos.'+j}:{s,v:{t:'Watch a GodLogic video',k:q,m:'talk',u:'https://www.youtube.com/@GodLogicApologetics/search?query='+encodeURIComponent(q)},vi:99,t:'Watch a GodLogic video',d:'Video day. Suggested topic: '+q,u:'https://www.youtube.com/@GodLogicApologetics/search?query='+encodeURIComponent(q),on:l.video,a:'log|video'})}
+ else if(S[s.id]?.items&&s.id!=='books'){const i=nextL(s.id),x=S[s.id].items[i];if(x)o.push({s,t:x.t,d:x.m||'',p:s.id+'.items.'+i,on:x.done===t,a:'flip|'+s.id+'.items.'+i})}
+ else if(s.id==='bible')S.bible.secs.forEach((b,i)=>{if(b.start>t){o.push({s,t:b.n,d:'Starts '+nice(b.start),wait:1});return}if(!b.days.includes(D.getDay()))return;const p=portion(b);if(p.length)o.push({s,t:range(p),d:b.n,r:range(p).replace('–','-'),links:p,on:p.every(x=>b.read[ck(x)]),a:'read|'+i})});
+ else if(s.id==='books')S.books.items.forEach((b,i)=>{if(b.month!==t.slice(0,7)||!b.t)return;const lg=l['bk'+b.id],from=lg?lg.f:+b.page||0,left=(+b.pages||0)-from,dl=new Date(D.getFullYear(),D.getMonth()+1,0).getDate()-D.getDate()+1,n=Math.ceil(left/dl);if(left>0||lg)o.push({s,t:b.t,d:b.pages?`Pages ${from+1} to ${lg?lg.to:from+n}`:'Read a little today',on:lg,a:`book|${i}|${from}|${from+n}`});else if(!b.pages)o.push({s,t:b.t,d:'Add the page count to get a daily target',on:l['bk'+b.id],a:`log|bk${b.id}`})});
+ else if(s.id==='school')S.school.slots.filter(x=>+x.d===D.getDay()).sort((a,b)=>a.a<b.a?-1:1).forEach(x=>o.push({s,t:cname(x.c),d:`${x.k}, ${x.a} to ${x.b}`,on:l['s'+x.id],a:'log|s'+x.id}))}
+ return o}
+const exAt=()=>{const x=S.cfg.exam,d=pd(x.on),m=/^(\d\d):(\d\d)/.exec(x.at||'');if(m)d.setHours(+m[1],+m[2]);return d};
+const exParts=()=>{const n=Math.max(0,Math.floor((exAt()-Date.now())/1000));return[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60]};
+const clock=()=>`<div class="clock" id="clock" role="timer">${exParts().map((n,i)=>`<div><b>${i?String(n).padStart(2,'0'):n}</b><span>${['days','hours','minutes','seconds'][i]}</span></div>`).join('')}</div>`;
+function exam(){const x=S.cfg.exam,ok=x.on&&!isNaN(exAt()),live=ok&&exAt()>Date.now(),m=E(x.n||'Exams');
+ if(edit)return`<section class="count" aria-label="Exam countdown"><h2>Exam countdown</h2>${live?clock():''}<div class="in">${f('cfg.exam.n','Name')}${f('cfg.exam.on','Start date','date')}${f('cfg.exam.at','Start time (optional)','time')}</div></section>`;
+ if(!ok)return'';const day=DN[pd(x.on).getDay()]+' '+nice(x.on)+(x.at?', '+E(x.at):'');
+ return`<section class="count" aria-label="Exam countdown">${live?`<h2>Countdown to ${m}</h2>${clock()}<p class="mute">Starts ${day}</p>`:`<h2>${m}: started</h2><p class="mute">${day}</p>`}</section>`}
+setInterval(()=>{if(shown!==T()&&!typing()&&!Object.keys(dr).length)return draw();const c=$('#clock');if(!c||isNaN(exAt()))return;if(exAt()<=Date.now()){if(!typing())draw();return}const p=exParts();c.querySelectorAll('b').forEach((b,i)=>{const v=i?String(p[i]).padStart(2,'0'):String(p[i]);if(b.textContent!==v)b.textContent=v})},1000);
+const cname=id=>S.school.courses.find(c=>c.id===id)?.n||'Study';
+function today(){const r=rows();return`<div class="home2"><div class="side">${exam()}</div><div class="work">`+`<div class="head" style="margin-top:0"><h2>Today’s work</h2></div>`+(r.map(x=>`<div class="row" style="--k:${col(x.s.c)}">${x.wait?'':tick(x.on,x.a,x.t,x.s.c)}<div><span class="kick">${E(x.s.n)}</span><h3>${E(x.t)}</h3><p class="mute">${E(x.d)}</p>${x.v?cover(x.v,x.vi):x.u&&safe(x.u)?`<p><a target="_blank" rel="noopener" href="${safe(x.u)}">Open on YouTube</a></p>`:''}${x.links?`<p>${refs(x.links.map(cn).join(';'))}</p>`:''}${x.p?`<details data-d="${x.p}"><summary>Open lesson</summary><div>${lesson(x.p)}</div></details>`:''}</div></div>`).join('')||'<p>Nothing is planned for today. Press Edit to add something.</p>')
++(edit?`<div class="head"><h2>Sections</h2>${add('newsec','Add a section')}</div><p class="mute">Rename, recolour, reorder or hide any section.</p>`+S.cfg.secs.map((s,i)=>`<div class="in">${f(`cfg.secs.${i}.n`,'Name')}${f(`cfg.secs.${i}.c`,'Colour','color')}${f(`cfg.secs.${i}.s`,'Tagline')}${i?`<button class="btn sm" data-a="hide|${i}">${s.h?'Show':'Hide'}</button>${i>1?`<button class="btn sm" data-a="mv|cfg.secs|${i}|-1">Move left</button>`:''}`:''}</div>`).join('')
+:'')+`</div><div class="side"><div class="head"><h2>Notes for the next version</h2></div><p class="mute">Write anything you want changed or added, then send it to Claude in your chat.</p><textarea id="cfg.wish" data-p="cfg.wish" aria-label="Changes you want" placeholder="For example: remind me when it is time to study">${E(S.cfg.wish)}</textarea><div class="tools"><button class="btn sm" data-a="shareNotes">${N?'Copy or send notes':'Copy notes'}</button></div>${extras()}</div></div>`}
+const N=window.Native;
+function extras(){const m=S.cfg.rem||{};return(N?`<div class="head"><h2>Reminders</h2></div><div class="tools"><button class="btn ${m.study?'go':''}" data-a="remStudy" aria-pressed="${!!m.study}">Study times: ${m.study?'on':'off'}</button><button class="btn sm" data-a="remTest">Send a test</button></div>
+<div class="in">${m.study?sel('cfg.rem.lead','Remind me before each block',[[0,'At the start'],[5,'5 minutes'],[10,'10 minutes'],[30,'30 minutes']]):''}${f('cfg.rem.daily','Daily reminder (optional)','time')}</div><p class="mute">Your phone may deliver a reminder a few minutes late to save battery.</p>`:'')+`
+<div class="head"><h2>Backup and account</h2></div><p class="mute">Signed in as ${E(cloud.email())}. Your data syncs to every device you sign in on.</p><div class="tools"><button class="btn sm" data-a="backup">Save a backup</button><button class="btn sm" data-a="restore">Restore a backup</button><button class="btn sm" data-a="signOut">Sign out</button></div>`}
+function sched(){if(!N||!ready)return;const m=S.cfg.rem||{},o=[];if(/^\d\d:\d\d/.test(m.daily||''))o.push({mask:127,h:+m.daily.slice(0,2),m:+m.daily.slice(3,5),title:'Ascent',text:'Time for today’s study. Open the app to see your plan.'});
+ if(m.study)for(const x of S.school.slots){if(!/^\d\d:\d\d/.test(x.a||''))continue;let t=+x.a.slice(0,2)*60+ +x.a.slice(3,5)-(+m.lead||0),d=+x.d;if(t<0){t+=1440;d=(d+6)%7}o.push({mask:1<<d,h:Math.floor(t/60),m:t%60,title:cname(x.c),text:`${x.k} starts at ${x.a}`})}
+ N.schedule(JSON.stringify(o))}
+const allow=()=>{if(!N.canNotify()){N.askNotify();return false}return true};
+const saveAll=()=>{for(const k in S)save(k)};
+window.asc={notify(ok){toast(ok?'Notifications are allowed. Tap “Send a test” to check.':'Notifications are blocked. Allow them for Ascent in your phone’s settings.')},
+ restore(t){if(!ready)return toast('Still loading. Try again in a moment.');const old=S;try{const d=JSON.parse(t);if(!d||!d.cfg&&!d.books&&!d.bible)throw 0;S={...DEF(),...d};const D=DEF();for(const k in D)for(const q in D[k])S[k][q]??=D[k][q];draw();saveAll();toast('Backup restored',()=>{S=old;saveAll()})}catch{S=old;draw();toast('That is not an Ascent backup file.')}}};
+function learn(k){const a=S[k].items||[],n=a.filter(x=>x.done).length;return(k==='theo'?videos():'')+`<div class="head"><h2>${n} of ${a.length} lessons done</h2>${edit?add('add|'+k,'Add a lesson'):''}</div>`+a.map((x,i)=>`<details data-d="${k}.items.${i}"><summary>${x.done?'✓ ':''}${E(x.t||'New lesson')} <small>${E(x.m)}</small></summary><div>${edit?`<p><small class="mute">Topic</small><br>${ed(`${k}.items.${i}.m`,'Topic')}</p><p><small class="mute">Title</small><br><b>${ed(`${k}.items.${i}.t`,'Lesson title')}</b></p>`:''}${lesson(`${k}.items.${i}`)}<div class="tools"><button class="btn ${x.done?'':'go'}" data-a="flip|${k}.items.${i}">${x.done?'Mark as not done':'Mark as done'}</button></div>${tools(k+'.items',i,a.length)}</div></details>`).join('')}
+/* drawn covers: original artwork, one motif per topic */
+const MO={
+cross:['#6d1230','#a92a4c','<path d="M300 -20L470 200H150Z" fill="#ffb27a" opacity=".22"/><path d="M300 -20L380 200H230Z" fill="#ffd9a8" opacity=".3"/><path d="M288 24h24v34h34v24h-34v84h-24V82h-34V58h34Z" fill="#fff"/><path d="M0 180Q160 120 400 172V225H0Z" fill="#4a0a20"/>'],
+flame:['#0c3f5c','#14708c','<circle cx="300" cy="86" r="86" fill="#ffd9a8" opacity=".16"/><path d="M304 14C312 52 352 66 348 108C345 140 324 156 300 156C274 156 254 138 254 110C254 84 276 76 280 48C292 58 300 40 304 14Z" fill="#ff7a35"/><path d="M302 78C306 98 324 104 322 126C320 142 311 150 300 150C288 150 278 141 279 126C280 112 298 104 302 78Z" fill="#ffe2b8"/>'],
+books:['#14533a','#23805a','<path d="M150 40Q200 22 240 44V142Q200 120 150 138Z" fill="#fff"/><path d="M240 44Q280 22 330 40V138Q280 120 240 142Z" fill="#cfe6d9"/><path d="M168 62Q200 52 226 64M168 82Q200 72 226 84M254 64Q282 52 312 62M254 84Q282 72 312 82" fill="none" stroke="#14533a" stroke-width="5"/><path d="M302 78Q340 60 384 76V166Q340 150 302 168Z" fill="#ffb27a"/><path d="M318 98Q342 88 368 96M318 118Q342 108 368 116" fill="none" stroke="#7a3a10" stroke-width="5"/>'],
+door:['#2c2f6e','#474cab','<path d="M250 22H346V166H250Z" fill="#ffe2b8"/><path d="M250 166L346 166L400 225H150Z" fill="#ffd9a8" opacity=".45"/><path d="M250 22L206 44V188L250 166Z" fill="#171a48"/><circle cx="216" cy="112" r="5" fill="#ffb27a"/><circle cx="302" cy="84" r="13" fill="#2c2f6e"/><path d="M280 166V122Q280 102 302 102Q324 102 324 122V166Z" fill="#2c2f6e"/>'],
+talk:['#7a3a00','#b8610f','<path d="M190 34H300Q318 34 318 52V92Q318 110 300 110H232L206 134V110H190Q172 110 172 92V52Q172 34 190 34Z" fill="#fff"/><path d="M322 74H352Q370 74 370 92V126Q370 144 352 144V164L328 144H268Q252 144 250 124H306Q332 124 332 98V84Q332 78 322 74Z" fill="#ffd9a8"/><path d="M196 60H292M196 82H262" stroke="#7a3a00" stroke-width="8" stroke-linecap="round"/>']};
+function cover(v,i){const k=Object.keys(MO),m=MO[MO[v.m]?v.m:k[(i+k.length-1)%k.length]],u=safe(v.u),g='cv'+i,t=u?'a':'div';const pic=/^[\w-]{16,64}$/.test(v.p||'')&&!bad.has(v.p);return`<${t} class="cover ${pic?'pic':''}" ${u?`target="_blank" rel="noopener" href="${u}"`:''} aria-label="Watch: ${E(v.t||'video')}">${pic?`<img src="/_blob/${v.p}" data-pic="${v.p}" alt=""></${t}>`:`<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x2="1" y2="1"><stop stop-color="${m[0]}"/><stop offset="1" stop-color="${m[1]}"/></linearGradient></defs><path d="M0 0H400V225H0Z" fill="url(#${g})"/>${m[2]}</svg><b>${E(v.k||'GodLogic video')}</b><i></i></${t}>`}`}
+const bad=new Set,upb=(x,l)=>assets?`<label class="btn sm up">${l}<input type="file" accept="image/*" data-up="${E(x.id)}" aria-label="${l}: ${E(x.t)}"></label>`:'';
+function videos(){const v=S.theo.videos;return`<div class="head"><h2>GodLogic video days</h2><a class="chan" target="_blank" rel="noopener" href="https://www.youtube.com/@GodLogicApologetics/videos">Open the channel</a></div>${edit?'<p class="mute">Tap the days that should be videos instead of lessons.</p>'+daychips('theo.vdays'):`<p>${S.theo.vdays.length?S.theo.vdays.slice().sort().map(d=>DN[d]).join(' and '):'No video days set'}</p>`}${edit?'':'<div class="vids">'}${v.map((x,i)=>edit?`<div class="in">${f(`theo.videos.${i}.t`,'Title')}${f(`theo.videos.${i}.k`,'Words on the cover')}${sel(`theo.videos.${i}.m`,'Cover picture',[['','Automatic'],['cross','Cross'],['flame','Flame'],['books','Books'],['door','Open door'],['talk','Conversation']])}${f(`theo.videos.${i}.u`,'YouTube link','url','placeholder="https://"')}${upb(x,x.p?'Change thumbnail':'Add thumbnail')}${x.p?`<button class="btn sm" data-a="nopic|${E(x.id)}">Use drawn cover</button>`:''}</div>${tools('theo.videos',i,v.length)}`:`<div>${cover(x,i)}<div class="vid">${tick(x.done,'flip|theo.videos.'+i,x.t)}<h3>${E(x.t||'Untitled video')}</h3></div></div>`).join('')}${edit?'':'</div>'}${edit?`<div class="tools">${add('addv','Add a video')}</div>`:''}`}
+function bible(){const a=S.bible.secs,bo=BK.map((b,i)=>[i,b[0]]);return`<div class="head"><h2>Reading plan</h2>${edit?add('addb','Add a reading section'):''}</div>${edit?`<div class="in">${sel('bible.ver','Translation to open',[['NKJV','NKJV'],['KJV','KJV'],['ESV','ESV'],['NIV','NIV'],['NLT','NLT'],['NASB','NASB'],['AMP','AMP']])}</div>`:''}`+(a.map((s,i)=>{const p='bible.secs.'+i,c=chapters(s),n=c.filter(x=>s.read[ck(x)]).length;return`<section style="padding:14px 0 24px;border-bottom:1px solid var(--line)"><h3>${ed(p+'.n','Section name')}</h3><div class="meter"><i style="width:${c.length?n/c.length*100:0}%"></i></div><p class="mute">${n} of ${c.length} chapters read. ${E(s.pace)} a day from ${nice(s.start)}, ${finish(s)}.</p>${edit?`<div class="in">${sel(p+'.fb','From book',bo)}${f(p+'.fc','Chapter','number','min=1')}${sel(p+'.tb','To book',bo)}${f(p+'.tc','Chapter','number','min=1')}</div><div class="in">${f(p+'.start','Start date','date')}${f(p+'.pace','Chapters a day','number','min=1')}</div><p class="mute">Reading days</p>${daychips(p+'.days')}${c.length?'':'<p>The last book must come after the first one.</p>'}${tools('bible.secs',i,a.length)}`:''}<details data-d="${p}"><summary>Chapters</summary><div>${[...new Set(c.map(x=>x[0]))].map(b=>`<b>${BK[b][0]}</b><div class="chips">${c.filter(x=>x[0]===b).map(x=>`<button aria-pressed="${!!s.read[ck(x)]}" aria-label="${cn(x)}" data-a="chap|${i}|${ck(x)}">${x[1]}</button>`).join('')}</div>`).join('')}</div></details><label class="mute">Study notes<textarea id="${p}.note" data-p="${p}.note">${E(s.note)}</textarea></label></section>`}).join('')||'<p>No reading sections yet.</p>')}
+const bmonths=MN.map((n,q)=>['2027-'+String(q+1).padStart(2,'0'),n]);
+function bform(id){const d=dr[id],F=(k,l,t='text',x='',w='')=>`<label class="${w}">${l}<input id="b-${E(id)}-${k}" type="${t}" data-b="${E(id)}|${k}" value="${E(d[k])}" ${x}></label>`;
+ return`<div class="bform"><div class="in">${F('t','Book title','text','','wide')}${F('by','Author','text','','wide')}${F('pages','Total pages','number','min=1 inputmode=numeric')}${F('page','Page you’re on','number','min=0 inputmode=numeric')}<label class="wide">Month<select id="b-${E(id)}-month" data-b="${E(id)}|month">${bmonths.map(([v,n])=>`<option value="${v}" ${d.month===v?'selected':''}>${n}</option>`).join('')}</select></label></div>${d.err?`<p class="err" role="alert">${E(d.err)}</p>`:''}<div class="tools"><button class="btn go" data-a="savebk|${E(id)}">Save</button><button class="btn" data-a="closebk|${E(id)}">Cancel</button>${d.isNew?'':`<button class="btn sm" data-a="rmbk|${E(id)}">Delete</button>`}</div></div>`}
+function bcard(b){const n=+b.pages||0,p=Math.min(+b.page||0,n||1/0),c=n?Math.round(p/n*100):0;
+ return`<button class="book" data-a="openbk|${E(b.id)}"><b>${E(b.t||'Untitled book')}</b>${b.by?`<span class="mute">${E(b.by)}</span>`:''}<span class="meter"><i style="width:${c}%"></i></span><span class="mute">${n?p>=n?'Finished':`Page ${p} of ${n}, ${c}%`:b.t?'Tap to add the page count':'Tap to add the details'}</span></button>`}
+function books(){return`<div class="months">${bmonths.map(([id,m])=>`<section><h3>${m}</h3>${S.books.items.filter(b=>b.month===id).map(b=>dr[b.id]?bform(b.id):bcard(b)).join('')+Object.keys(dr).filter(k=>dr[k].isNew&&dr[k].at===id).map(bform).join('')||'<p class="mute" style="margin-top:6px">No book yet</p>'}<div class="tools"><button class="btn sm" data-a="addbk|${id}">Add a book</button></div></section>`).join('')}</div>`}
+function school(){const C=S.school.courses,co=C.map(c=>[c.id,c.n||'Untitled']),due=S.school.due;return exam()+`<div class="head"><h2>Weekly schedule</h2>${edit?add('adds','Add a time block'):''}</div><div class="days ${edit?'ed':''}">${[1,2,3,4,5,6,0].map(d=>`<section class="${d===new Date().getDay()?'now':''}"><h3>${DN[d]}</h3>${S.school.slots.map((x,i)=>[x,i]).filter(([x])=>+x.d===d).sort((a,b)=>a[0].a<b[0].a?-1:1).map(([x,i])=>edit?`<div class="in slot">${sel(`school.slots.${i}.c`,'Course',co)}${sel(`school.slots.${i}.k`,'Type',[['Study','Study'],['Class','Class'],['Lab','Lab']])}${sel(`school.slots.${i}.d`,'Day',DN.map((n,q)=>[q,n]))}${f(`school.slots.${i}.a`,'Start','time')}${f(`school.slots.${i}.b`,'End','time')}<button class="btn sm" data-a="rm|school.slots|${i}">Delete</button></div>`:`<div class="slot"><b>${E(cname(x.c))}</b><br><span class="mute">${E(x.k)}, ${E(x.a)} to ${E(x.b)}</span></div>`).join('')||'<p class="mute">Free</p>'}</section>`).join('')}</div>
+<div class="head"><h2>Courses and topics</h2>${edit?add('addc','Add a course'):''}</div>${C.map((c,i)=>`<section style="padding:10px 0"><h3>${ed(`school.courses.${i}.n`,'Course name')}</h3>${c.topics.map((t,j)=>`<div class="row" style="align-items:center;padding:8px 0">${tick(t.done,`flip|school.courses.${i}.topics.${j}`,t.t)}<div>${ed(`school.courses.${i}.topics.${j}.t`,'Topic')}</div>${edit?`<button class="btn sm" data-a="rm|school.courses.${i}.topics|${j}">Delete</button>`:''}</div>`).join('')}<div class="tools"><button class="btn sm" data-a="addt|${i}">Add a topic</button>${edit?`<button class="btn sm" data-a="rm|school.courses|${i}">Delete course</button>`:''}</div></section>`).join('')}
+<div class="head"><h2>Tests and deadlines</h2>${add('addd','Add a deadline')}</div>${due.map((x,i)=>[x,i]).sort((a,b)=>(a[0].on||'9')<(b[0].on||'9')?-1:1).map(([x,i])=>edit?`<div class="in">${f(`school.due.${i}.t`,'What')}${f(`school.due.${i}.on`,'Date','date')}<button class="btn sm" data-a="rm|school.due|${i}">Delete</button></div>`:`<div class="row">${tick(x.done,'flip|school.due.'+i,x.t)}<div><h3>${E(x.t||'Untitled')}</h3><p class="mute">${x.on?nice(x.on)+', '+(n=>n<0?'past':n?n+' days left':'today')(Math.round((pd(x.on)-pd(T()))/864e5)):'No date'}</p></div></div>`).join('')||'<p class="mute">Nothing due.</p>'}`}
+function hero(){const s=sec(cur),i=S.cfg.secs.indexOf(s);if(cur!=='today')return`<h1>${edit?ed(`cfg.secs.${i}.n`,'Section name'):E(s.n)}</h1><p>${ed(`cfg.secs.${i}.s`,'Tagline')}</p>`;
+ const r=rows().filter(x=>!x.wait),n=r.filter(x=>x.on).length,d=new Date;return`<h1>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]}</h1><p id="cnt">${r.length?n===r.length?'Full thrust. Everything is done.':`${n} of ${r.length} done. Each tick opens the throttle.`:'A rest day.'}</p>
+ <svg viewBox="0 0 900 210" role="img" aria-label="Rocket engine, plume at ${n} of ${r.length}"><defs><linearGradient id="g1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff5a1f" stop-opacity=".15"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#f3c9a6"/><stop offset=".45" stop-color="#c87a4a"/><stop offset="1" stop-color="#6e3518"/></linearGradient></defs>
+ <g id="plume" style="transform:scaleX(${(r.length?.12+.88*n/r.length:.12).toFixed(3)})"><path d="M236 32C400 20 640 60 890 105C640 150 400 190 236 178Z" fill="url(#g1)"/>${[300,410,510,600,680].map((x,i)=>{const w=52-i*7,h=40-i*6;return`<path d="M${x-w} 105L${x} ${105-h}L${x+w} 105L${x} ${105+h}Z" fill="#fff" opacity="${.75-i*.12}"/>`}).join('')}</g>
+ <path d="M0 62H70V148H0Z" fill="#0d2d85"/><path d="M0 62H70V78H0Z" fill="#7f9cf0"/><path d="M60 50H112C130 50 134 84 146 84V126C134 126 130 160 112 160H60Q50 105 60 50Z" fill="url(#g2)"/><path d="M146 84C172 78 200 40 240 26V184C200 170 172 132 146 126Z" fill="url(#g2)"/>${[168,190,214].map((x,i)=>`<path d="M${x} ${[74,57,39][i]}Q${x+7} 105 ${x} ${[136,153,171][i]}" fill="none" stroke="#5a2a12" stroke-width="3" opacity=".55"/>`).join('')}<path d="M78 50V28H20V62M78 160V182H20V148" fill="none" stroke="#b9c8f7" stroke-width="10" stroke-linejoin="round"/></svg>`}
+const IC={today:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',aero:'M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2zM8 11l-4 5h4M16 11l4 5h-4M10 18l2 4 2-4',theo:'M4 4h16v12h-9l-5 5v-5H4zM8 8h8M8 12h5',bible:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v8M9 10h6',books:'M4 4h5v16H4zM9 4h5v16H9zM15 6l4-1 3 14-4 1z',school:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',x:'M5 5h14v14H5zM9 12h6M12 9v6'};
+function draw(){N?.bar(col((sec(cur)||{}).c));shown=T();if(!sec(cur)||sec(cur).h)cur='today';const y=scrollY,s=sec(cur);document.documentElement.style.setProperty('--c',col(s.c));
+ $('#brand').innerHTML=edit?ed('cfg.brand','App name'):E(S.cfg.brand);$('#edit').textContent=edit?'Done':'Edit';$('#edit').setAttribute('aria-pressed',edit);
+ $('#hero').innerHTML=hero();$('#hero').classList.toggle('home',cur==='today');$('#nav').innerHTML=S.cfg.secs.filter(x=>!x.h).map(x=>`<a href="#${E(x.id)}" ${x.id===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[x.id]||IC.x}"/></svg>${E(x.n)}</a>`).join('');
+ $('#main').innerHTML=cur==='today'?today():cur==='bible'?bible():cur==='books'?books():cur==='school'?school():learn(cur);
+ document.querySelectorAll('details[data-d]').forEach(d=>{if(openD.has(d.dataset.d))d.open=true;d.ontoggle=()=>d.open?openD.add(d.dataset.d):openD.delete(d.dataset.d)});scrollTo(0,y)}
+let tt;function toast(m,u){undo=u||null;$('#toast span').textContent=m;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
+$('#toast button').onclick=()=>{undo?.();undo=null;$('#toast').hidden=true;draw()};
+const push=(p,o)=>{at(p).push(o);save(p.split('.')[0])};
+const A={
+ async shareNotes(){const t=(S.cfg.wish||'').trim();if(!t)return toast('Write your notes first.');if(N)return N.share(t);try{await navigator.clipboard.writeText(t);toast('Notes copied')}catch{toast('Could not copy. Select the text and copy it.')}},
+ remStudy(){const on=!S.cfg.rem?.study;put('cfg.rem.study',on);if(on)allow()},
+ remTest(){if(allow())N.test()},
+ backup(){const t=JSON.stringify(S),n='Ascent backup '+T()+'.json';if(N)return N.backup(t,n);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},
+ restore(){if(N)return N.pick();const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{if(i.files[0])asc.restore(await i.files[0].text())};i.click()},
+ async signOut(){for(const k of[...dirty])await flush(k);if(!navigator.onLine)return toast('Go online first, so nothing unsynced is lost.');if(await cloud.signOut()===false)toast('Some changes have not synced yet. Try again in a moment.')},
+ flip(p){put(p+'.done',at(p).done?undefined:T())},
+ log(k){const p=`log.days.${T()}.${k}`;put(p,at(p)?undefined:1)},
+ book(i,a,b){const x=S.books.items[i],p=`log.days.${T()}.bk${x.id}`,l=at(p);if(l){put(`books.items.${i}.page`,l.f);put(p)}else{put(p,{f:+a,to:+b});put(`books.items.${i}.page`,+b)}},
+ read(i){const s=S.bible.secs[i],p=portion(s),on=p.every(x=>s.read[ck(x)]);p.forEach(x=>on?delete s.read[ck(x)]:s.read[ck(x)]=T());save('bible')},
+ chap(i,k){const r=S.bible.secs[i].read;r[k]?delete r[k]:r[k]=T();save('bible')},
+ day(p,d){d=+d;const a=at(p),i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);save(p.split('.')[0])},
+ mv(p,i,n){const a=at(p);i=+i;const j=i+ +n;[a[i],a[j]]=[a[j],a[i]];openD.clear();save(p.split('.')[0])},
+ rm(p,i){const k=p.split('.')[0],o=clone(S[k]);at(p).splice(+i,1);openD.clear();save(k);toast('Deleted',()=>{S[k]=o;save(k)})},
+ hide(i){const s=S.cfg.secs[i];put(`cfg.secs.${i}.h`,s.h?undefined:1)},
+ newsec(){const id=uid();S[id]={items:[]};save(id);push('cfg.secs',{id,n:'New section',c:'#a3245f',s:'Describe this section'});cur=id;location.hash=id},
+ add(k){push(k+'.items',{id:uid(),m:'My lessons',t:'New lesson',b:'',r:'',x:'',q:'',a:''});openD.add(`${k}.items.${S[k].items.length-1}`);toast('Lesson added at the end')},
+ nopic(id){const v=S.theo.videos.find(x=>x.id===id);if(v){delete v.p;save('theo')}},
+ addv(){push('theo.videos',{id:uid(),t:'',u:''})},
+ addb(){push('bible.secs',{id:uid(),n:'New section',fb:0,fc:1,tb:0,tc:50,start:'2027-01-01',pace:2,days:[0,1,2,3,4,5,6],read:{},note:''})},
+ addbk(m){const id=uid();dr[id]={isNew:1,at:m,month:m,t:'',by:'',pages:'',page:''};foc=`b-${id}-t`},
+ openbk(id){const b=S.books.items.find(x=>x.id===id);if(b){dr[id]={month:b.month,t:b.t,by:b.by,pages:b.pages,page:b.page};foc=`b-${id}-t`}},
+ closebk(id){delete dr[id];foc='openbk|'+id},
+ savebk(id){const d=dr[id],n=+d.pages||0,p=+d.page||0;d.err=!d.t.trim()?'Add the book title first.':n<0||p<0?'Page numbers can’t be below zero.':n&&p>n?`The page you’re on can’t be more than ${n}.`:'';if(d.err){foc=`b-${id}-${d.t.trim()?'page':'t'}`;return}
+  const v={month:d.month,t:d.t.trim(),by:d.by.trim(),pages:n||'',page:p},b=S.books.items.find(x=>x.id===id);if(b)Object.assign(b,v);else S.books.items.push({id,...v});delete dr[id];save('books');foc='openbk|'+id;toast('Book saved')},
+ rmbk(id){const o=clone(S.books);S.books.items=S.books.items.filter(x=>x.id!==id);delete dr[id];save('books');toast('Book deleted',()=>{S.books=o;save('books')})},
+ adds(){push('school.slots',{id:uid(),d:1,a:'18:00',b:'19:00',c:S.school.courses[0]?.id||'',k:'Study'})},
+ addc(){push('school.courses',{id:uid(),n:'New course',topics:[]})},
+ addt(i){edit=true;push(`school.courses.${i}.topics`,{id:uid(),t:''})},
+ addd(){edit=true;push('school.due',{id:uid(),t:'',on:''})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(!ready)return toast('Still loading your saved work. Try again in a moment.');const key=b.dataset.a,[a,...r]=key.split('|');A[a](...r);draw();if(foc){const q=foc;foc=null;(document.getElementById(q)||[...document.querySelectorAll('[data-a]')].find(x=>x.dataset.a===q))?.focus({preventScroll:!q.startsWith('b-')});return}[...document.querySelectorAll('[data-a]')].find(x=>x.dataset.a===key)?.focus({preventScroll:true})});
+$('#edit').onclick=()=>{if(!ready)return toast('Still loading your saved work. Try again in a moment.');edit=!edit;draw()};
+document.addEventListener('input',e=>{const q=e.target.dataset?.b;if(q){const[i,k]=q.split('|');if(dr[i])dr[i][k]=e.target.value}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-b]')){e.preventDefault();e.target.closest('.bform').querySelector('.go').click()}});
+document.addEventListener('input',e=>{const p=e.target.dataset?.p;if(!p)return;if(!ready){toast('Still loading, so this is not saved yet.');return}let v=e.target.isContentEditable?e.target.innerText.replace(/\n$/,''):e.target.value;if(e.target.type==='number'||/\.(fb|tb|d)$/.test(p))v=v===''?'':+v;put(p,v)});
+document.addEventListener('change',e=>{const p=e.target.dataset?.p;if(p&&ready&&p!=='cfg.wish'&&(e.target.tagName==='SELECT'||/color/.test(e.target.type)||/^bible/.test(p)&&!/note/.test(p)))setTimeout(draw)});
+document.addEventListener('error',e=>{const p=e.target.dataset?.pic;if(p&&!bad.has(p)){bad.add(p);draw()}},true);
+document.addEventListener('change',async e=>{const id=e.target.dataset?.up,file=e.target.files?.[0];if(!id||!file)return;if(!ready)return toast('Still loading. Try again in a moment.');e.target.blur();toast('Adding the thumbnail…');
+ let blob;try{const b=await createImageBitmap(file),k=Math.min(1,1000/b.width),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(q=>c.toBlob(q,'image/jpeg',.88));if(!blob)throw 0}catch{return toast('That picture could not be opened. Try a JPG or PNG.')}
+ try{const a=await assets.upload(blob),v=S.theo.videos.find(x=>x.id===id);if(!v)return;v.p=a.id;save('theo');toast('Thumbnail added');if(!typing())draw()}catch(x){toast(x?.code==='quota_or_state'?'Picture storage is full.':'The thumbnail was not added. Try again.')}});
+document.addEventListener('change',e=>{if(N&&e.target.dataset?.p==='cfg.rem.daily'&&e.target.value)allow()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!typing()&&!dirty.size){const p=pend;pend=null;take(p)}},50));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==T()&&!typing())draw();if(document.hidden)for(const k of dirty)flush(k)});
+const route=()=>{const h=location.hash.slice(1);cur=sec(h)?h:'today';draw();document.querySelector('nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const h=window.claude?.hot,start=d=>{edit=!!d?.edit;dr=d?.dr||{};cur=sec(location.hash.slice(1))?location.hash.slice(1):'today';boot()};
+h?.snapshot?.(()=>({edit,dr}));h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
