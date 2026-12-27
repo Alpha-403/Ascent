@@ -29,11 +29,11 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--flame);outline-offs
 #login{position:fixed;inset:0;z-index:20;background:#1746c7;color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}#login[hidden]{display:none}.locked{overflow:hidden}
 #login form{width:min(100%,360px);display:grid;gap:14px}#login svg{width:86px;height:100px}#login h1{font-size:46px}#login label{display:grid;gap:4px;font-weight:500}
 #login input{background:#fff;color:#10162b;border-color:#fff}#lgo{min-height:50px;border:0;border-radius:25px;background:#fff;color:#10162b;font-weight:700;margin-top:6px}#lgo:disabled{opacity:.6}
-#lmode{min-height:50px;border:2px solid #fff;border-radius:25px;background:none;font-weight:600}#login [hidden]{display:none}
+#lmode{min-height:50px;border:2px solid #fff;border-radius:25px;background:none;font-weight:600}#login [hidden]{display:none}#login #lage:not([hidden]){display:flex;align-items:center;gap:10px}#lage input{width:24px;min-height:24px;height:24px;flex:none;accent-color:#ff5a1f}
 #lreset{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}#lmsg{min-height:1.5em;font-weight:500}
 </style>
 <div id="login"><form><svg viewBox="94 76 324 378" aria-hidden="true"><path d="M256 84L410 404H332L256 236L180 404H102Z" fill="#fff"/><path d="M256 84V236L332 404H410Z" fill="#c9d6fb"/><path d="M256 282C306 342 304 380 256 446C208 380 206 342 256 282Z" fill="#ff7a3a"/></svg><h1>Ascent</h1><p id="lsub">Sign in to see your study plan.</p>
-<label>Email<input id="lmail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label><label id="lagain" hidden>Password again<input id="lpass2" type="password" autocomplete="new-password"></label>
+<label>Email<input id="lmail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label><label id="lagain" hidden>Password again<input id="lpass2" type="password" autocomplete="new-password"></label><label id="lage" hidden><input id="ladult" type="checkbox"> I’m 18 or older</label>
 <button id="lgo">Sign in</button><button id="lmode" type="button">Create an account</button><button id="lreset" type="button">Forgot password</button><p id="lmsg" role="status"></p></form></div>
 <style>
 .top{background:var(--c);color:#fff;transition:background .25s}
@@ -134,7 +134,7 @@ body.typing nav{display:none}}
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="cloud.js"></script><script src="packs.js"></script>
 <script>
-const VERSION='4';
+const VERSION='5';
 const L=(m,t,b,r,x,q,a)=>({m,t,b,r,x,q,a});
 const AERO=[
 L('Foundations','Where thrust comes from','A rocket pushes itself forward by throwing mass backward. Thrust has two parts: momentum thrust, which is mass flow times exhaust velocity, and pressure thrust, which exists when the gas leaves at a pressure different from the surroundings.\nF = ṁ·Ve + (pe − pa)·Ae\nBecause pa falls to zero in space, the same engine produces more thrust in vacuum than at sea level.','','Python: plot thrust against altitude for one engine, using a simple atmosphere model for pa.','ṁ = 100 kg/s, Ve = 3000 m/s, pe = pa. What is the thrust?','300 kN. The pressure term is zero.'),
@@ -224,7 +224,7 @@ const daychips=(p)=>`<div class="chips">${DN.map((d,i)=>`<button data-a="day|${p
 const safe=u=>/^https:\/\//.test(u||'')?E(u):'';
 const refs=r=>(r||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const q=x.match(/^Quran (\d+):?([\d-]*)/i);return`<a target="_blank" rel="noopener" href="${q?`https://quran.com/${q[1]}${q[2]?'/'+q[2]:''}`:`https://www.biblegateway.com/passage/?search=${encodeURIComponent(x)}&version=${encodeURIComponent(S.bible.ver||'NKJV')}`}">${E(x)}</a>`}).join(' · ');
 const sec=id=>S.cfg.secs.find(s=>s.id===id);
-function lesson(p){const x=at(p);return`${ed(p+'.b','Lesson text','body','p')}
+function lesson(p){const x=at(p);return`${x.ai?'<p class="mute">Written by AI. Check anything important.</p>':''}${ed(p+'.b','Lesson text','body','p')}
 ${edit||x.r?`<div class="task"><b>Read</b><br>${edit?ed(p+'.r','Passages, separated by ;'):refs(x.r)}</div>`:''}
 ${edit||x.x?`<div class="task"><b>Try it</b><br>${ed(p+'.x','Practice task')}</div>`:''}
 ${edit||x.q?`<div class="task"><b>Think it through</b><br>${ed(p+'.q','Question')}${edit?'<br><b>Answer</b><br>'+ed(p+'.a','Answer'):x.a?`<details data-d="${p}ans"><summary>Show answer</summary><div>${E(x.a)}</div></details>`:''}</div>`:''}`}
@@ -270,7 +270,7 @@ const allow=()=>{if(!N.canNotify()){N.askNotify();return false}return true};
 const saveAll=()=>{for(const k in S)save(k)};
 window.asc={notify(ok){toast(ok?'Notifications are allowed. Tap “Send a test” to check.':'Notifications are blocked. Allow them for Ascent in your phone’s settings.')},
  restore(t){if(!ready)return toast('Still loading. Try again in a moment.');const old=S;try{const d=JSON.parse(t);if(!d||!d.cfg&&!d.books&&!d.bible)throw 0;S={...d};S.cfg??=DEF().cfg;fill();pick=null;draw();saveAll();toast('Backup restored',()=>{S=old;saveAll()})}catch{S=old;draw();toast('That is not an Ascent backup file.')}}};
-function learn(k){const a=S[k].items||[],n=a.filter(x=>x.done).length;return(k==='theo'?videos():'')+`<div class="head"><h2>${n} of ${a.length} lessons done</h2>${edit?add('add|'+k,'Add a lesson'):''}</div>`+a.map((x,i)=>`<details data-d="${k}.items.${i}"><summary>${x.done?'✓ ':''}${E(x.t||'New lesson')} <small>${E(x.m)}</small></summary><div>${edit?`<p><small class="mute">Topic</small><br>${ed(`${k}.items.${i}.m`,'Topic')}</p><p><small class="mute">Title</small><br><b>${ed(`${k}.items.${i}.t`,'Lesson title')}</b></p>`:''}${lesson(`${k}.items.${i}`)}<div class="tools"><button class="btn ${x.done?'':'go'}" data-a="flip|${k}.items.${i}">${x.done?'Mark as not done':'Mark as done'}</button></div>${tools(k+'.items',i,a.length)}</div></details>`).join('')}
+function learn(k){const a=S[k].items||[],n=a.filter(x=>x.done).length;return(k==='theo'?videos():'')+(writing.has(k)?aiBox(k):'')+`<div class="head"><h2>${n} of ${a.length} lessons done</h2>${edit?add('add|'+k,'Add a lesson'):''}</div>`+a.map((x,i)=>`<details data-d="${k}.items.${i}"><summary>${x.done?'✓ ':''}${E(x.t||'New lesson')} <small>${E(x.m)}</small></summary><div>${edit?`<p><small class="mute">Topic</small><br>${ed(`${k}.items.${i}.m`,'Topic')}</p><p><small class="mute">Title</small><br><b>${ed(`${k}.items.${i}.t`,'Lesson title')}</b></p>`:''}${lesson(`${k}.items.${i}`)}<div class="tools"><button class="btn ${x.done?'':'go'}" data-a="flip|${k}.items.${i}">${x.done?'Mark as not done':'Mark as done'}</button></div>${tools(k+'.items',i,a.length)}</div></details>`).join('')+(writing.has(k)?'':aiBox(k))}
 /* drawn covers: original artwork, one motif per topic */
 const MO={
 cross:['#6d1230','#a92a4c','<path d="M300 -20L470 200H150Z" fill="#ffb27a" opacity=".22"/><path d="M300 -20L380 200H230Z" fill="#ffd9a8" opacity=".3"/><path d="M288 24h24v34h34v24h-34v84h-24V82h-34V58h34Z" fill="#fff"/><path d="M0 180Q160 120 400 172V225H0Z" fill="#4a0a20"/>'],
@@ -301,9 +301,21 @@ function hero(){const s=sec(cur),i=S.cfg.secs.indexOf(s);if(cur!=='today')return
 const IC={today:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',aero:'M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2zM8 11l-4 5h4M16 11l4 5h-4M10 18l2 4 2-4',theo:'M4 4h16v12h-9l-5 5v-5H4zM8 8h8M8 12h5',bible:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7v8M9 10h6',books:'M4 4h5v16H4zM9 4h5v16H9zM15 6l4-1 3 14-4 1z',school:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',x:'M5 5h14v14H5zM9 12h6M12 9v6'};
 const CAT={aero:{n:'Aerospace',c:'#0b6078',s:'Rocket and jet propulsion, one lesson a day'},theo:{n:'Apologetics',c:'#8a1c3f',s:'Christianity, Islam and other faiths'},bible:{n:'Bible',c:'#5b3a8c',s:'Your reading plan, section by section'},books:{n:'Books',c:'#9a4a00',s:'What you are reading each month'},school:{n:'Academics',c:'#1b6b3a',s:'Courses, weekly schedule and deadlines'},...PACKS};
 const shownSec=k=>!pick?.first&&S.cfg.secs.some(x=>x.id===k&&!x.h);
+const writing=new Set,AIMAX=6;
+const aiNote=(on,a)=>`<div class="row" style="border:0;align-items:center">${tick(on,a,'Let AI write my lessons')}<div><b>Let AI write my lessons. I’m 18 or older.</b><p class="mute">The topic is sent to Google’s Gemini, and people at Google may read it to improve their service. Don’t include anything private.</p></div></div>`;
+function aiBox(k){if(!cloud.ai)return'';if(writing.has(k))return`<div class="task" role="status"><b>Writing your lessons…</b><br>This can take a minute. Keep the app open.</div>`;
+ return S.cfg.ai18?`<div class="tools"><button class="btn" data-a="aiwrite|${k}">Write 5 more lessons with AI</button></div>`:aiNote(false,'aiok|'+k)}
+async function gen(id,count){if(!cloud.ai||!S.cfg.ai18||writing.has(id))return;if(!navigator.onLine)return toast('You need internet for this.');
+ const l=S.cfg.aiLog?.d===T()?S.cfg.aiLog.n:0;if(l>=AIMAX)return toast('That’s the limit for today. You can write more tomorrow.');put('cfg.aiLog',{d:T(),n:l+1});
+ const s=sec(id),name=s.n;writing.add(id);if(!typing())draw();
+ try{const o=await cloud.write({topic:name,about:s.s==='Your own topic'?'':s.s,have:S[id].items.map(x=>x.t).slice(-60),count});
+  if(o.refused){if(S[id].items.every(x=>x.id.startsWith(id+'_')&&!x.done)){S.cfg.secs=S.cfg.secs.filter(x=>x.id!==id);save('cfg')}toast('Ascent can’t teach that topic. Pick another one from Edit on Today.')}
+  else{const st=starter(name),d=S[id];d.items=[...d.items.filter(x=>{const j=x.id.startsWith(id+'_')?+x.id.slice(id.length+1):-1;return!(st[j]&&!x.done&&x.t===st[j][1]&&x.b===st[j][2])}),...o.lessons.map((x,i)=>({id:uid()+i,ai:1,...x}))];save(id);toast(`${o.lessons.length} new lessons in ${name}`)}}
+ catch(e){toast(/429|quota|exhausted/i.test((e?.code||'')+e?.message)?'AI is busy or has reached today’s free limit. Try again later.':'The lessons could not be written. Try again later.')}
+ writing.delete(id);if(!typing())draw()}
 function picker(){const p=pick,n=p.sel.length+p.own.length,k=Object.keys(CAT).filter(k=>!shownSec(k));return`<div class="w"><h1>${p.first?'What do you want to learn?':'Add topics'}</h1><p>${p.first?'Pick as many as you like. You can add or remove topics later.':'Pick from the list, or type your own.'}</p>
 <div class="tiles">${k.map(id=>{const c=CAT[id],on=p.sel.includes(id);return`<button class="tile" style="background:${c.c}" data-a="topic|${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[id]||PACKS[id]?.ic||IC.x}"/></svg><b>${E(c.n)}</b><span>${E(c.s)}</span><i>${on?CK:''}</i></button>`}).join('')}${p.own.map((t,i)=>`<button class="tile" style="background:#a3245f" data-a="owndel|${i}" aria-pressed="true" aria-label="Remove ${E(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC.x}"/></svg><b>${E(t)}</b><span>Your own topic. Tap to remove.</span><i>${CK}</i></button>`).join('')}</div>
-<h2>Something else?</h2><p>Type any topic and you’ll get a six-step starter plan for it, which you can edit. The app’s owner also sees the topic, so proper lessons can be written for it.</p><div class="ownrow"><input id="own" maxlength="40" aria-label="Your own topic" placeholder="For example: Photography" value="${E(p.text||'')}"><button class="btn go" data-a="ownadd">Add</button></div>${p.err?`<p role="alert"><b>${E(p.err)}</b></p>`:''}
+<h2>Something else?</h2><p>${cloud.ai?'Type any topic and AI can write lessons for it. The app’s owner also sees the topic.':'Type any topic and you’ll get a six-step starter plan for it, which you can edit. The app’s owner also sees the topic, so proper lessons can be written for it.'}</p><div class="ownrow"><input id="own" maxlength="40" aria-label="Your own topic" placeholder="For example: Photography" value="${E(p.text||'')}"><button class="btn go" data-a="ownadd">Add</button></div>${p.err?`<p role="alert"><b>${E(p.err)}</b></p>`:''}${cloud.ai&&p.own.length&&(p.first||!S.cfg.ai18)?aiNote(p.ai,'pickai'):''}
 </div><div class="pickbar"><div class="w"><span>${n?n+(n===1?' topic':' topics')+' picked':'Pick at least one'}</span>${p.first?'':'<button class="btn" data-a="pickno">Cancel</button>'}<button class="btn go" data-a="pickgo" ${n?'':'disabled'}>${p.first?'Build my plan':'Add'}</button></div></div>`}
 function draw(){const P=$('#pick');P.hidden=!pick;document.body.classList.toggle('picking',!!pick);if(pick){const y=P.scrollTop;P.innerHTML=picker();P.scrollTop=y}N?.bar(col((sec(cur)||{}).c));shown=T();if(!sec(cur)||sec(cur).h)cur='today';const y=scrollY,s=sec(cur);document.documentElement.style.setProperty('--c',col(s.c));
  $('#brand').innerHTML=edit?ed('cfg.brand','App name'):E(S.cfg.brand);$('#edit').textContent=edit?'Done':'Edit';$('#edit').setAttribute('aria-pressed',edit);
@@ -333,12 +345,15 @@ const A={
  topic(id){const i=pick.sel.indexOf(id);i<0?pick.sel.push(id):pick.sel.splice(i,1);foc='topic|'+id},
  ownadd(){const e=$('#own'),t=e.value.trim().replace(/\s+/g,' ').slice(0,40);pick.err='';if(!t)pick.err='Type a topic first.';else if(pick.own.some(x=>x.toLowerCase()===t.toLowerCase()))pick.err='You already added that one.';else{const k=Object.keys(CAT).find(k=>CAT[k].n.toLowerCase()===t.toLowerCase()&&!shownSec(k));if(k){if(!pick.sel.includes(k))pick.sel.push(k)}else if(pick.own.length<8)pick.own.push(t);else pick.err='That is enough for now. You can add more later.';}pick.text=pick.err?t:'';foc='own'},
  owndel(i){pick.own.splice(+i,1);foc='own'},
+ pickai(){pick.ai=!pick.ai},
+ aiok(k){put('cfg.ai18',1)},
+ aiwrite(k){gen(k,5)},
  pickno(){pick=null},
  pickgo(){const p=pick,secs=p.first?[{id:'today',n:'Today',c:'#1746c7',s:''}]:S.cfg.secs,made=[];
   if(p.first){neutral=true;S=DEF(1);S.cfg.setup=1}else S.cfg.secs=secs;S.cfg.secs=secs;
   for(const k of Object.keys(CAT))if(p.sel.includes(k)){const h=secs.find(x=>x.id===k);if(h)delete h.h;else secs.push({id:k,n:CAT[k].n,c:CAT[k].c,s:CAT[k].s})}
   p.own.forEach((t,i)=>{const id=uid()+i;S[id]={items:starter(t).map(([m,t,b,x,q,a],j)=>({id:id+'_'+j,m,t,b,r:'',x,q,a}))};secs.push({id,n:t,c:['#a3245f','#0f7173','#4b3fa0','#a23b00'][i%4],s:'Your own topic'});made.push(id);save(id);cloud.ask(t)});
-  pick=null;fill();save('cfg');cur='today';history.replaceState(null,'','#today');toast(p.first?'Your plan is ready. You can change it any time with Edit.':'Topics added')},
+  if(p.ai)S.cfg.ai18=1;pick=null;fill();save('cfg');cur='today';setTimeout(async()=>{for(const id of made)await gen(id,8)});history.replaceState(null,'','#today');toast(p.first?'Your plan is ready. You can change it any time with Edit.':'Topics added')},
  add(k){push(k+'.items',{id:uid(),m:'My lessons',t:'New lesson',b:'',r:'',x:'',q:'',a:''});openD.add(`${k}.items.${S[k].items.length-1}`);toast('Lesson added at the end')},
  nopic(id){const v=S.theo.videos.find(x=>x.id===id);if(v){delete v.p;save('theo')}},
  addv(){push('theo.videos',{id:uid(),t:'',u:''})},
