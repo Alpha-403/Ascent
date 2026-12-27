@@ -106,7 +106,7 @@ nav a,nav a[aria-current]{flex:1 0 auto;min-width:48px;padding:0 2px;min-height:
 nav a[aria-current]{color:var(--ink)}
 nav svg{display:block;width:46px;height:28px;padding:4px 12px;margin:0 auto 3px;border-radius:14px}nav a[aria-current] svg{background:var(--c);color:#fff}
 .hero{padding-block:10px 22px}main{padding-bottom:120px}#toast{bottom:86px;width:max-content}
-body:has(#main :is(input:not([type=file]),textarea,[contenteditable]):focus) nav{display:none}}
+body.typing nav{display:none}}
 @media(min-width:1000px){
 .w{max-width:1240px}.hero.home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:40px;align-items:center;align-content:center}
 .hero.home svg{grid-column:2;grid-row:1/3;margin:0}.hero.home h1{align-self:end}.hero.home p{align-self:start}
@@ -119,7 +119,7 @@ body:has(#main :is(input:not([type=file]),textarea,[contenteditable]):focus) nav
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="cloud.js"></script>
 <script>
-const VERSION='1';
+const VERSION='2';
 const L=(m,t,b,r,x,q,a)=>({m,t,b,r,x,q,a});
 const AERO=[
 L('Foundations','Where thrust comes from','A rocket pushes itself forward by throwing mass backward. Thrust has two parts: momentum thrust, which is mass flow times exhaust velocity, and pressure thrust, which exists when the gas leaves at a pressure different from the surroundings.\nF = ṁ·Ve + (pe − pa)·Ae\nBecause pa falls to zero in space, the same engine produces more thrust in vacuum than at sea level.','','Python: plot thrust against altitude for one engine, using a simple atmosphere model for pa.','ṁ = 100 kg/s, Ve = 3000 m/s, pe = pa. What is the thrust?','300 kN. The pressure term is zero.'),
@@ -172,7 +172,11 @@ async function flush(k){sched();
  if(!cloud_||busy.has(k))return;busy.add(k);dirty.delete(k);
  try{await db.doc('app/'+k).set(clone(S[k]));if(!dirty.size)say(navigator.onLine?'Saved':'Saved here. Will sync')}
  catch(e){dirty.add(k);say(e?.code==='quota_exceeded'?'Storage is full':'Not saved yet');if(e?.code==='unavailable')setTimeout(()=>flush(k),4000);busy.delete(k);return}
- busy.delete(k);if(dirty.has(k))flush(k);else if(pend&&!dirty.size&&!typing()){const p=pend;pend=null;take(p)}}
+ busy.delete(k);if(dirty.has(k))flush(k);else settle()}
+/* synced data that arrives while someone types or presses waits, so the page never redraws under a tap */
+let press=false;
+function settle(){if(pend&&!press&&!dirty.size&&!typing()){const p=pend;pend=null;take(p)}}
+addEventListener('pointerdown',()=>press=true,true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>{press=false;settle()},80),true);
 const typing=()=>{const a=document.activeElement;return a&&a.closest('#main,#hero,.bar')&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
 function take(snap){let ch=false;for(const d of snap.docs){if(dirty.has(d.id)||busy.has(d.id))continue;const n=JSON.stringify(d.data());if(n!==JSON.stringify(S[d.id])){S[d.id]=JSON.parse(n);ch=true}}
  const D=DEF();for(const k in D)for(const f in D[k])S[k][f]??=D[k][f];if(ch)draw()}
@@ -181,7 +185,7 @@ async function boot(){draw();say('Loading…');db=await cloud.db();
  cloud.failed=e=>say(e.code==='permission-denied'?'Not saved. Check the Firebase rules':'Not saved');
  db.collection('app').onSnapshot(s=>{if(s.metadata.fromCache)return;clearTimeout(slow);const first=!cloud_;cloud_=ready=true;
   if(first){say(navigator.onLine?'Saved':'Offline. Will sync');if(!s.docs.length)toast('Nothing saved here yet. To bring in your data, use Restore a backup at the bottom of Today.')}
-  if(typing()&&!first){pend=s;return}take(s);if(first)draw();sched()},e=>{clearTimeout(slow);say(e.code==='permission-denied'?'Locked. Check the Firebase rules':'Could not load. Reopen the app')})}
+  if((typing()||press)&&!first){pend=s;return}pend=null;take(s);if(first)draw();sched()},e=>{clearTimeout(slow);say(e.code==='permission-denied'?'Locked. Check the Firebase rules':'Could not load. Reopen the app')})}
 addEventListener('online',()=>{if(ready)say('Saved')});addEventListener('offline',()=>{if(ready)say('Offline. Will sync')});
 /* a newer version of the app reloads the page when nothing is being typed */
 async function fresh(){try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(v.v!==VERSION&&!dirty.size&&!busy.size&&!typing()&&!Object.keys(dr).length&&sessionStorage.up!==v.v){sessionStorage.up=v.v;location.reload()}}catch{}}
@@ -261,7 +265,9 @@ function bform(id){const d=dr[id],F=(k,l,t='text',x='',w='')=>`<label class="${w
 function bcard(b){const n=+b.pages||0,p=Math.min(+b.page||0,n||1/0),c=n?Math.round(p/n*100):0;
  return`<button class="book" data-a="openbk|${E(b.id)}"><b>${E(b.t||'Untitled book')}</b>${b.by?`<span class="mute">${E(b.by)}</span>`:''}<span class="meter"><i style="width:${c}%"></i></span><span class="mute">${n?p>=n?'Finished':`Page ${p} of ${n}, ${c}%`:b.t?'Tap to add the page count':'Tap to add the details'}</span></button>`}
 function books(){return`<div class="months">${bmonths.map(([id,m])=>`<section><h3>${m}</h3>${S.books.items.filter(b=>b.month===id).map(b=>dr[b.id]?bform(b.id):bcard(b)).join('')+Object.keys(dr).filter(k=>dr[k].isNew&&dr[k].at===id).map(bform).join('')||'<p class="mute" style="margin-top:6px">No book yet</p>'}<div class="tools"><button class="btn sm" data-a="addbk|${id}">Add a book</button></div></section>`).join('')}</div>`}
-function school(){const C=S.school.courses,co=C.map(c=>[c.id,c.n||'Untitled']),due=S.school.due;return exam()+`<div class="head"><h2>Weekly schedule</h2>${edit?add('adds','Add a time block'):''}</div><div class="days ${edit?'ed':''}">${[1,2,3,4,5,6,0].map(d=>`<section class="${d===new Date().getDay()?'now':''}"><h3>${DN[d]}</h3>${S.school.slots.map((x,i)=>[x,i]).filter(([x])=>+x.d===d).sort((a,b)=>a[0].a<b[0].a?-1:1).map(([x,i])=>edit?`<div class="in slot">${sel(`school.slots.${i}.c`,'Course',co)}${sel(`school.slots.${i}.k`,'Type',[['Study','Study'],['Class','Class'],['Lab','Lab']])}${sel(`school.slots.${i}.d`,'Day',DN.map((n,q)=>[q,n]))}${f(`school.slots.${i}.a`,'Start','time')}${f(`school.slots.${i}.b`,'End','time')}<button class="btn sm" data-a="rm|school.slots|${i}">Delete</button></div>`:`<div class="slot"><b>${E(cname(x.c))}</b><br><span class="mute">${E(x.k)}, ${E(x.a)} to ${E(x.b)}</span></div>`).join('')||'<p class="mute">Free</p>'}</section>`).join('')}</div>
+function sform(id){const d=dr[id],F=(k,l)=>`<label>${l}<input id="b-${E(id)}-${k}" type="time" data-b="${E(id)}|${k}" value="${E(d[k])}"></label>`,O=(k,l,o)=>`<label class="wide">${l}<select id="b-${E(id)}-${k}" data-b="${E(id)}|${k}">${o.map(([v,n])=>`<option value="${E(v)}" ${String(d[k])===String(v)?'selected':''}>${E(n)}</option>`).join('')}</select></label>`;
+ return`<div class="bform"><div class="in">${O('c','Course',[...S.school.courses.map(c=>[c.id,c.n||'Untitled']),['','General study']])}${O('k','Type',[['Study','Study'],['Class','Class'],['Lab','Lab']])}${O('d','Day',[1,2,3,4,5,6,0].map(n=>[n,DN[n]]))}${F('a','Start')}${F('b','End')}</div>${d.err?`<p class="err" role="alert">${E(d.err)}</p>`:''}<div class="tools"><button class="btn go" data-a="savesl|${E(id)}">Save</button><button class="btn" data-a="closesl|${E(id)}">Cancel</button>${d.isNew?'':`<button class="btn sm" data-a="rmsl|${E(id)}">Delete</button>`}</div></div>`}
+function school(){const C=S.school.courses,co=C.map(c=>[c.id,c.n||'Untitled']),due=S.school.due;return exam()+`<div class="head"><h2>Weekly schedule</h2></div><p class="mute">Tap a block to change it, or add one to any day.</p><div class="days ${Object.values(dr).some(d=>d.slot)?'ed':''}">${[1,2,3,4,5,6,0].map(d=>`<section class="${d===new Date().getDay()?'now':''}"><h3>${DN[d]}</h3>${S.school.slots.filter(x=>+x.d===d).sort((a,b)=>a.a<b.a?-1:1).map(x=>dr[x.id]?sform(x.id):`<button class="book" data-a="opensl|${E(x.id)}"><b>${E(cname(x.c))}</b><span class="mute">${E(x.k)}, ${E(x.a)} to ${E(x.b)}</span></button>`).join('')+Object.keys(dr).filter(k=>dr[k].isNew&&dr[k].at==='day'+d).map(k=>sform(k)).join('')||'<p class="mute" style="margin-top:6px">Free</p>'}<div class="tools"><button class="btn sm" data-a="addsl|${d}" aria-label="Add a block on ${DN[d]}">Add</button></div></section>`).join('')}</div>
 <div class="head"><h2>Courses and topics</h2>${edit?add('addc','Add a course'):''}</div>${C.map((c,i)=>`<section style="padding:10px 0"><h3>${ed(`school.courses.${i}.n`,'Course name')}</h3>${c.topics.map((t,j)=>`<div class="row" style="align-items:center;padding:8px 0">${tick(t.done,`flip|school.courses.${i}.topics.${j}`,t.t)}<div>${ed(`school.courses.${i}.topics.${j}.t`,'Topic')}</div>${edit?`<button class="btn sm" data-a="rm|school.courses.${i}.topics|${j}">Delete</button>`:''}</div>`).join('')}<div class="tools"><button class="btn sm" data-a="addt|${i}">Add a topic</button>${edit?`<button class="btn sm" data-a="rm|school.courses|${i}">Delete course</button>`:''}</div></section>`).join('')}
 <div class="head"><h2>Tests and deadlines</h2>${add('addd','Add a deadline')}</div>${due.map((x,i)=>[x,i]).sort((a,b)=>(a[0].on||'9')<(b[0].on||'9')?-1:1).map(([x,i])=>edit?`<div class="in">${f(`school.due.${i}.t`,'What')}${f(`school.due.${i}.on`,'Date','date')}<button class="btn sm" data-a="rm|school.due|${i}">Delete</button></div>`:`<div class="row">${tick(x.done,'flip|school.due.'+i,x.t)}<div><h3>${E(x.t||'Untitled')}</h3><p class="mute">${x.on?nice(x.on)+', '+(n=>n<0?'past':n?n+' days left':'today')(Math.round((pd(x.on)-pd(T()))/864e5)):'No date'}</p></div></div>`).join('')||'<p class="mute">Nothing due.</p>'}`}
 function hero(){const s=sec(cur),i=S.cfg.secs.indexOf(s);if(cur!=='today')return`<h1>${edit?ed(`cfg.secs.${i}.n`,'Section name'):E(s.n)}</h1><p>${ed(`cfg.secs.${i}.s`,'Tagline')}</p>`;
@@ -305,7 +311,12 @@ const A={
  savebk(id){const d=dr[id],n=+d.pages||0,p=+d.page||0;d.err=!d.t.trim()?'Add the book title first.':n<0||p<0?'Page numbers can’t be below zero.':n&&p>n?`The page you’re on can’t be more than ${n}.`:'';if(d.err){foc=`b-${id}-${d.t.trim()?'page':'t'}`;return}
   const v={month:d.month,t:d.t.trim(),by:d.by.trim(),pages:n||'',page:p},b=S.books.items.find(x=>x.id===id);if(b)Object.assign(b,v);else S.books.items.push({id,...v});delete dr[id];save('books');foc='openbk|'+id;toast('Book saved')},
  rmbk(id){const o=clone(S.books);S.books.items=S.books.items.filter(x=>x.id!==id);delete dr[id];save('books');toast('Book deleted',()=>{S.books=o;save('books')})},
- adds(){push('school.slots',{id:uid(),d:1,a:'18:00',b:'19:00',c:S.school.courses[0]?.id||'',k:'Study'})},
+ addsl(d){const id=uid();dr[id]={slot:1,isNew:1,at:'day'+d,d,c:S.school.courses[0]?.id||'',k:'Study',a:'18:00',b:'19:00'};foc=`b-${id}-c`},
+ opensl(id){const x=S.school.slots.find(x=>x.id===id);if(x){dr[id]={slot:1,d:x.d,c:x.c,k:x.k,a:x.a,b:x.b};foc=`b-${id}-c`}},
+ closesl(id){const d=dr[id];foc=d?.isNew?'addsl|'+d.at.slice(3):'opensl|'+id;delete dr[id]},
+ savesl(id){const d=dr[id];d.err=!d.a||!d.b?'Set a start and end time.':d.b<=d.a?'The end time must be after the start time.':'';if(d.err){foc=`b-${id}-b`;return}
+  const v={d:+d.d,c:d.c,k:d.k,a:d.a,b:d.b},x=S.school.slots.find(x=>x.id===id);if(x)Object.assign(x,v);else S.school.slots.push({id,...v});delete dr[id];save('school');foc='opensl|'+id;toast('Saved to '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][v.d])},
+ rmsl(id){const o=clone(S.school);S.school.slots=S.school.slots.filter(x=>x.id!==id);delete dr[id];save('school');toast('Block deleted',()=>{S.school=o;save('school')})},
  addc(){push('school.courses',{id:uid(),n:'New course',topics:[]})},
  addt(i){edit=true;push(`school.courses.${i}.topics`,{id:uid(),t:''})},
  addd(){edit=true;push('school.due',{id:uid(),t:'',on:''})}};
@@ -320,7 +331,10 @@ document.addEventListener('change',async e=>{const id=e.target.dataset?.up,file=
  let blob;try{const b=await createImageBitmap(file),k=Math.min(1,1000/b.width),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(q=>c.toBlob(q,'image/jpeg',.88));if(!blob)throw 0}catch{return toast('That picture could not be opened. Try a JPG or PNG.')}
  try{const a=await assets.upload(blob),v=S.theo.videos.find(x=>x.id===id);if(!v)return;v.p=a.id;save('theo');toast('Thumbnail added');if(!typing())draw()}catch(x){toast(x?.code==='quota_or_state'?'Picture storage is full.':'The thumbnail was not added. Try again.')}});
 document.addEventListener('change',e=>{if(N&&e.target.dataset?.p==='cfg.rem.daily'&&e.target.value)allow()});
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!typing()&&!dirty.size){const p=pend;pend=null;take(p)}},50));
+document.addEventListener('focusout',()=>setTimeout(settle,50));
+/* the phone's bottom bar hides while typing and comes back only after the tap that ended it */
+let barT;const barBack=()=>{clearTimeout(barT);barT=setTimeout(()=>{if(press)return barBack();document.body.classList.toggle('typing',!!typing())},400)};
+document.addEventListener('focusin',()=>{if(typing()){clearTimeout(barT);document.body.classList.add('typing')}});document.addEventListener('focusout',barBack);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==T()&&!typing())draw();if(document.hidden)for(const k of dirty)flush(k)});
 const route=()=>{const h=location.hash.slice(1);cur=sec(h)?h:'today';draw();document.querySelector('nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
