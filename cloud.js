@@ -5,10 +5,12 @@ const auth=firebase.auth(),fs=firebase.firestore(),$=s=>document.querySelector(s
 const kept=fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 let go,user=null;const signedIn=new Promise(r=>go=r);
 const say=t=>$('#lmsg').textContent=t;
-const WHY={'auth/network-request-failed':'No connection. Check your internet and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/invalid-email':'That email address is not complete.','auth/operation-not-allowed':'Email and password sign-in is not turned on in Firebase yet.'};
+const WHY={'auth/network-request-failed':'No connection. Check your internet and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/invalid-email':'That email address is not complete.','auth/operation-not-allowed':'Email and password accounts are not turned on in Firebase.','auth/admin-restricted-operation':'New accounts are turned off for this app.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use a longer password, at least 6 characters.','auth/password-does-not-meet-requirements':'Use a stronger password: longer, with letters and numbers.'};
 auth.onAuthStateChanged(u=>{$('#login').hidden=!!u;document.body.classList.toggle('locked',!u);if(u&&!user){user=u;go(u)}});
-$('#login form').onsubmit=async e=>{e.preventDefault();const b=$('#lgo');b.disabled=true;say('Signing in…');
- try{await auth.signInWithEmailAndPassword($('#lmail').value.trim(),$('#lpass').value);$('#lpass').value='';say('')}catch(x){say(WHY[x.code]||'That email or password is not right.')}b.disabled=false};
+let joining=false;
+$('#lmode').onclick=()=>{joining=!joining;$('#lsub').textContent=joining?'Create your account. Other users can’t see your plan.':'Sign in to see your study plan.';$('#lgo').textContent=joining?'Create account':'Sign in';$('#lmode').textContent=joining?'I already have an account':'Create an account';$('#lagain').hidden=$('#lpass2').hidden=!joining;$('#lpass2').required=joining;$('#lreset').hidden=joining;$('#lpass').autocomplete=joining?'new-password':'current-password';say('')};
+$('#login form').onsubmit=async e=>{e.preventDefault();const b=$('#lgo'),m=$('#lmail').value.trim(),p=$('#lpass').value;if(joining&&p!==$('#lpass2').value)return say('The two passwords are not the same.');b.disabled=true;say(joining?'Creating your account…':'Signing in…');
+ try{await(joining?auth.createUserWithEmailAndPassword(m,p):auth.signInWithEmailAndPassword(m,p));$('#lpass').value=$('#lpass2').value='';say('')}catch(x){say(WHY[x.code]||(joining?'The account could not be created. Try again.':'That email or password is not right.'))}b.disabled=false};
 $('#lreset').onclick=async()=>{const m=$('#lmail').value.trim();if(!m)return say('Type your email first.');try{await auth.sendPasswordResetEmail(m);say('If that email has an account, a reset link is on its way.')}catch(x){say(WHY[x.code]||'The reset email could not be sent.')}};
 window.cloud={
  failed(){},
